@@ -454,7 +454,7 @@
           @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-          .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:2px dashed #334155; }
+          .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:none; }
           .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; }
           .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
           .up-lbl.t { top:6px; left:50%; transform:translateX(-50%); }
@@ -522,6 +522,8 @@
             <button class="up-mbtn" data-ch="25">25%</button>
             <button class="up-mbtn" data-ch="55">55%</button>
             <button class="up-mbtn" data-ch="75">75%</button>
+            <input id="up-cust-x" type="number" step="0.5" min="1.2" placeholder="x?" style="width:54px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
+            <input id="up-cust-ch" type="number" min="1" max="85" placeholder="%?" style="width:54px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
           </div>
         </div>
         <div class="up-cols">
@@ -566,6 +568,24 @@
           render();
         };
       });
+      const custX = document.getElementById('up-cust-x');
+      if (custX) custX.onchange = () => {
+        const m = parseFloat(custX.value);
+        if (m >= 1.1) {
+          const want = Math.max(100, myTotal * m);
+          selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
+          render();
+        }
+      };
+      const custCh = document.getElementById('up-cust-ch');
+      if (custCh) custCh.onchange = () => {
+        const ch = Math.min(85, Math.max(1, parseFloat(custCh.value) || 0));
+        if (ch > 0) {
+          const want = myTotal > 0 ? (myTotal * 90) / ch : 500;
+          selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
+          render();
+        }
+      };
 
       const myGrid = document.getElementById('up-my-grid');
       if (!inv.length) myGrid.innerHTML = '<div style="color:#64748b;font-size:12px;">Нет предметов</div>';
@@ -610,8 +630,16 @@
         const targetDeg = win
           ? (Math.random() < 0.5 ? Math.random() * halfDeg : 360 - Math.random() * halfDeg)
           : (halfDeg + Math.random() * (360 - 2 * halfDeg));
-        const totalRot = 2520 + targetDeg;
+        const anims = [
+          { dur: 6.8, rot: 2520, curve: 'cubic-bezier(0.42, 0.02, 0.08, 1)' },
+          { dur: 7.4, rot: 2880, curve: 'cubic-bezier(0.32, 0.02, 0.05, 1.03)' },
+          { dur: 5.8, rot: 2160, curve: 'cubic-bezier(0.18, 0.88, 0.12, 1)' },
+          { dur: 7.0, rot: 3240, curve: 'cubic-bezier(0.55, 0.0, 0.06, 1)' }
+        ];
+        const anim = anims[Math.floor(Math.random() * anims.length)];
+        const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
+        needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
 
         setTimeout(() => {
