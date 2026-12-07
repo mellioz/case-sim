@@ -27,8 +27,10 @@
     }
     const auth = document.getElementById('auth-block');
     if (auth) {
-      auth.querySelectorAll('a[href*="user/"]').forEach((a) => {
-        a.href = location.pathname.includes('/case/') ? '../profile.html' : './profile.html';
+      auth.querySelectorAll('a[href*="user/"], a[href*="profile.html"]').forEach((a) => {
+        a.href = (location.pathname.includes('/case/') || location.pathname.includes('/user/'))
+          ? '../user/76561199688574118.html'
+          : './user/76561199688574118.html';
       });
     }
   }
