@@ -2,6 +2,24 @@
   const KEY = 'cb_sim_balance';
   if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, '1000');
 
+  if (!localStorage.getItem('cb_sim_seeded')) {
+    const POOL = [
+      { name: 'AWP | Азимов', price: 3200, img: '../_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
+      { name: 'AWP | Красная линия', price: 1450, img: '../_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
+      { name: 'AWP | Скоростной зверь', price: 2100, img: '../_external/cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png' },
+      { name: 'AWP | Боец', price: 680, img: '../_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Элитное снаряжение', price: 420, img: '../_external/cdn6.gamecontent.io/images/skin/4107/middle-5c793fa9908ee.png' },
+      { name: 'AWP | Удар молнии', price: 4900, img: '../_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
+      { name: 'AWP | Мортис', price: 350, img: '../_external/cdn6.gamecontent.io/images/skin/17393/middle-64ba3d5c16387.png' },
+      { name: 'AWP | Древесная гадюка', price: 290, img: '../_external/cdn6.gamecontent.io/images/skin/17309/middle-63ef4470408d0.png' },
+      { name: 'AWP | Фобос', price: 180, img: '../_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Нео-Нуар', price: 2750, img: '../_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' }
+    ];
+    const seeded = Array.from({ length: 20 }, () => ({ ...POOL[Math.floor(Math.random() * POOL.length)] }));
+    localStorage.setItem('cb_sim_inv', JSON.stringify(seeded));
+    localStorage.setItem('cb_sim_seeded', '1');
+  }
+
   function getBal() {
     return parseFloat(localStorage.getItem(KEY) || '1000');
   }
