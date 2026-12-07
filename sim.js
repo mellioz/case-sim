@@ -440,8 +440,8 @@
           .up-lbl.b { bottom:6px; left:50%; transform:translateX(-50%); color:#fff; }
           .up-lbl.l { left:6px; top:50%; transform:translateY(-50%); }
           .up-lbl.r { right:6px; top:50%; transform:translateY(-50%); }
-          .up-needle { position:absolute; inset:0; pointer-events:none; z-index:4; transition:transform 6.5s cubic-bezier(0.05,0.9,0.1,1); }
-          .up-needle::before { content:'➤'; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%) rotate(-90deg); color:#22c55e; font-size:22px; text-shadow:0 0 10px #22c55e; }
+          .up-needle { position:absolute; inset:-10px; pointer-events:none; z-index:5; transition:transform 6.8s cubic-bezier(0.42,0.02,0.08,1); }
+          .up-needle::before { content:''; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:12px solid transparent; border-right:12px solid transparent; border-bottom:24px solid #ffffff; filter:drop-shadow(0 0 6px #f97316) drop-shadow(0 0 12px #22c55e); }
           .up-go { width:100%; background:linear-gradient(90deg,#f97316,#fb923c); color:#fff; border:none; padding:12px; border-radius:6px; font-weight:800; font-size:14px; cursor:pointer; text-transform:uppercase; }
           .up-go:disabled { opacity:0.5; cursor:not-allowed; }
           .up-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
@@ -596,7 +596,7 @@
           addBal = 0;
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
-        }, 6600);
+        }, 6900);
       };
       updateWheelAnim(halfDeg);
     }
