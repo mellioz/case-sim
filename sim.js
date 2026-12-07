@@ -193,7 +193,7 @@
     const slug = location.pathname.split('/').pop().replace('.html', '');
     let meta = { img: '', price: 199 };
     try {
-      const all = await fetch('../cases-meta.json').then((r) => r.json());
+      const all = await fetch('../cases-meta.json?v=' + Date.now()).then((r) => r.json());
       if (all[slug]) meta = all[slug];
     } catch {}
     const basePrice = meta.price || 199;
