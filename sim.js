@@ -437,7 +437,8 @@
     function render() {
       const inv = getInv();
       const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const maxAdd = Math.floor(getBal());
+      const needFor75 = selTarget ? Math.max(0, Math.ceil((selTarget.price * 75) / 90 - (myItem ? myItem.price : 0))) : Math.floor(getBal());
+      const maxAdd = Math.min(Math.floor(getBal()), needFor75);
       if (addBal > maxAdd) addBal = maxAdd;
       const myTotal = (myItem ? myItem.price : 0) + addBal;
       const chance = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
@@ -481,7 +482,7 @@
             <div style="text-align:center;margin:10px 0;">${myItem ? `<img src="${fixImg(myItem.img)}" style="width:150px;height:105px;object-fit:contain;" />` : '<div style="font-size:40px;color:#334155;">🔫</div>'}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
               <b>${myItem ? myItem.name.split('|')[0] : '—'}</b>
-              <b style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
+              <b id="up-my-total" style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
             </div>
           </div>
           <div class="up-wheel-wrap" style="padding:18px 28px;">
@@ -492,7 +493,7 @@
               <span class="up-lbl r">50%</span>
               <div id="up-needle" class="up-needle"></div>
               <div class="up-wheel-in">
-                <div style="font-size:30px;font-weight:800;color:${chanceColor};">${chance.toFixed(2)}%</div>
+                <div id="up-ch-num" style="font-size:30px;font-weight:800;color:${chanceColor};">${chance.toFixed(2)}%</div>
                 <div style="font-size:11px;color:#cbd5e1;" id="up-msg">${chanceLabel}</div>
               </div>
             </div>
@@ -511,7 +512,8 @@
           <div style="display:flex;align-items:center;gap:10px;background:#1a1e28;border:1px solid #262c3a;padding:8px 14px;border-radius:6px;">
             <span style="font-size:12px;color:#94a3b8;">Добавить баланс:</span>
             <input id="up-bal-sl" type="range" min="0" max="${maxAdd}" value="${addBal}" style="accent-color:#f97316;" />
-            <b style="color:#f97316;font-size:13px;">${addBal} ₽</b>
+            <b id="up-bal-val" style="color:#f97316;font-size:13px;">${addBal} ₽</b>
+            <span style="font-size:11px;color:#64748b;">(макс. ${maxAdd} ₽)</span>
           </div>
           <div class="up-mults">
             <button class="up-mbtn" data-mult="2">x2</button>
@@ -535,7 +537,19 @@
       `;
 
       const sl = document.getElementById('up-bal-sl');
-      if (sl) sl.oninput = (e) => { addBal = Number(e.target.value); render(); };
+      if (sl) {
+        sl.oninput = (e) => {
+          addBal = Number(e.target.value);
+          const tot = (myItem ? myItem.price : 0) + addBal;
+          const ch = tot > 0 && selTarget ? Math.min(85, Math.max(1, (tot / selTarget.price) * 90)) : 0;
+          document.getElementById('up-bal-val').textContent = addBal + ' ₽';
+          document.getElementById('up-my-total').textContent = tot.toFixed(2) + ' ₽';
+          document.getElementById('up-ch-num').textContent = ch.toFixed(2) + '%';
+          document.getElementById('up-go').disabled = ch <= 0;
+          updateWheelAnim(ch * 1.8);
+        };
+        sl.onchange = () => render();
+      }
 
       app.querySelectorAll('[data-mult]').forEach((b) => {
         b.onclick = () => {
