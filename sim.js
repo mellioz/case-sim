@@ -11,27 +11,25 @@
   }
 
   function renderBal() {
-    const val = getBal().toFixed(2) + ' ₽';
-    document.querySelectorAll('.balance, .user-balance, [class*="balance"]').forEach((el) => {
-      if (el.textContent.includes('₽') || el.textContent.includes('На счете')) {
-        el.textContent = val;
-      }
-    });
+    const el = document.getElementById('user-balance');
+    if (el) el.textContent = getBal().toFixed(2);
   }
 
-  function injectTopUp() {
-    if (document.getElementById('cb-sim-topup')) return;
-    const btn = document.createElement('button');
-    btn.id = 'cb-sim-topup';
-    btn.textContent = '+1000 ₽';
-    btn.style.cssText = 'position:fixed;top:14px;right:14px;z-index:99999;background:#22c55e;color:#052e16;border:none;padding:8px 14px;border-radius:10px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);';
-    btn.onclick = () => setBal(getBal() + 1000);
-    document.body.appendChild(btn);
+  function hookWallet() {
+    const wallet = document.querySelector('a[data-hystmodal="#funds-modal"]');
+    if (wallet) {
+      wallet.title = 'Пополнить виртуальный баланс (+1000 ₽)';
+      wallet.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setBal(getBal() + 1000);
+      }, true);
+    }
   }
 
   window.CBSim = { getBal, setBal };
   window.addEventListener('DOMContentLoaded', () => {
     renderBal();
-    injectTopUp();
+    hookWallet();
   });
 })();
