@@ -539,12 +539,25 @@
         const d = document.createElement('div');
         d.className = 'up-card' + (selMyIdx === idx ? ' sel' : '');
         d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
-        d.onclick = () => { if (!spinning) { selMyIdx = selMyIdx === idx ? null : idx; render(); } };
+        d.onclick = () => {
+          if (spinning) return;
+          selMyIdx = selMyIdx === idx ? null : idx;
+          if (selMyIdx !== null) {
+            const newTotal = inv[selMyIdx].price + addBal;
+            const better = TARGETS.filter((t) => t.price > newTotal * 1.15);
+            if (better.length) selTarget = better[0];
+          }
+          render();
+        };
         myGrid.appendChild(d);
       });
 
       const tgGrid = document.getElementById('up-tg-grid');
-      TARGETS.forEach((it) => {
+      const availTargets = myTotal > 0 ? TARGETS.filter((t) => t.price > myTotal) : TARGETS;
+      if (myTotal > 0 && selTarget && selTarget.price <= myTotal && availTargets.length) {
+        selTarget = availTargets[0];
+      }
+      availTargets.forEach((it) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
         d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
