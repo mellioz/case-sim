@@ -7,6 +7,7 @@
       const a = new Audio((sub ? '../' : './') + 'sounds/' + name + '.ogg');
       a.volume = 0.45;
       a.play().catch(() => {});
+      setTimeout(() => { try { a.pause(); } catch {} }, 1800);
     } catch {}
   }
   function playWin() { playSfx('win'); }
@@ -740,7 +741,7 @@
       { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
       { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
     ];
-    box.innerHTML = `<style>@keyframes cbSlideDown{from{opacity:0;transform:translateY(-36px) scale(0.92);}to{opacity:1;transform:translateY(0) scale(1);}}.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;animation:cbSlideDown 0.4s cubic-bezier(0.22,1,0.36,1);}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
+    box.innerHTML = `<style>@keyframes cbPushIn{from{max-height:0;opacity:0;padding-top:0;padding-bottom:0;transform:translateY(-20px);}to{max-height:140px;opacity:1;padding-top:10px;padding-bottom:10px;transform:translateY(0);}}.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;animation:cbPushIn 0.5s cubic-bezier(0.22,1,0.36,1);}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
     function pushDrop(it) {
       const parts = (it.name || 'Скин').split('|');
       const w = parts[0].trim();
@@ -750,7 +751,7 @@
       el.className = 'cb-ld-card';
       el.style.background = bg;
       el.innerHTML = `<img src="${fixImg(it.img)}" style="width:122px;height:84px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:96px;height:66px;object-fit:contain;" /></div>`;
-      box.prepend(el);
+      box.insertBefore(el, box.children[1] || null);
       while (box.children.length > 17) box.lastElementChild.remove();
     }
     window.pushLiveDrop = pushDrop;
