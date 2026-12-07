@@ -195,9 +195,10 @@
     const casePrice = pm ? parseFloat(pm[1].replace(',', '.')) : 199;
 
     const firstImg = document.querySelector('img[src*="/images/skin/"]');
-    const grid = firstImg ? (firstImg.closest('[class*="grid"], [class*="list"], [class*="items"]') || firstImg.parentElement.parentElement.parentElement) : null;
+    const contentTitle = Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find((el) => el.textContent.trim() === 'СОДЕРЖИМОЕ КЕЙСА');
+    const anchor = contentTitle || (firstImg ? firstImg.closest('section, div[class]') : null);
     const box = document.createElement('div');
-    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;';
+    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;text-align:center;';
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <b style="font-size:16px;text-transform:uppercase;">Открытие кейса</b>
@@ -215,7 +216,7 @@
         <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;">Продать</button>
       </div>
     `;
-    if (grid && grid.parentElement) grid.parentElement.insertBefore(box, grid);
+    if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor);
     else document.body.prepend(box);
 
     let spinning = false;
