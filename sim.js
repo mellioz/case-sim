@@ -658,7 +658,7 @@
           addBal = 0;
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
-        }, 6900);
+        }, (anim.dur * 1000) + 150);
       };
       updateWheelAnim(halfDeg);
     }
