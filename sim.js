@@ -180,10 +180,9 @@
   function initCasePage() {
     if (!location.pathname.includes('/case/')) return;
     const items = [];
-    document.querySelectorAll('.item, .case-item, [class*="skin"], [class*="item-card"]').forEach((el) => {
-      const img = el.querySelector('img');
-      if (!img || !img.src || img.src.includes('svg')) return;
-      const text = (el.innerText || '').trim();
+    document.querySelectorAll('img[src*="/images/skin/"]').forEach((img) => {
+      const card = img.closest('div, a, li') || img.parentElement;
+      const text = (card ? card.innerText : '').trim();
       const priceM = text.match(/(\d+(?:[.,]\d+)?)\s*₽/);
       const price = priceM ? parseFloat(priceM[1].replace(',', '.')) : Math.floor(50 + Math.random() * 900);
       const name = text.replace(/\d+(?:[.,]\d+)?\s*₽/g, '').trim().split('\n')[0] || 'Скин CS2';
