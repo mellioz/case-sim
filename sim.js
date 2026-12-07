@@ -1,4 +1,19 @@
 (function () {
+  function showToast(msg, type = 'ok') {
+    let box = document.getElementById('cb-toast');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'cb-toast';
+      box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;background:#1a1e28;box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:opacity 0.3s;pointer-events:none;';
+      document.body.appendChild(box);
+    }
+    box.style.border = `1px solid ${type === 'err' ? '#ef4444' : '#22c55e'}`;
+    box.textContent = msg;
+    box.style.opacity = '1';
+    clearTimeout(box._t);
+    box._t = setTimeout(() => { box.style.opacity = '0'; }, 3200);
+  }
+
   function fixImg(src) {
     if (!src) return '';
     const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
@@ -400,10 +415,15 @@
           @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-          .up-wheel { width:200px; height:200px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(#22c55e 0deg ${deg}deg, #262c3a ${deg}deg 360deg); box-shadow:0 0 24px rgba(0,0,0,0.5); }
-          .up-wheel-in { width:172px; height:172px; border-radius:50%; background:#14171f; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
-          .up-needle { position:absolute; inset:-6px; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
-          .up-needle::before { content:'▼'; position:absolute; top:-4px; left:50%; transform:translateX(-50%); color:#f97316; font-size:20px; text-shadow:0 0 8px #f97316; }
+          .up-wheel { width:210px; height:210px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(#22c55e 0deg ${deg}deg, #dc2626 ${deg}deg 360deg); box-shadow:0 0 30px rgba(34,197,94,0.18); padding:4px; }
+          .up-wheel-in { width:196px; height:196px; border-radius:50%; background:linear-gradient(0deg, rgba(249,115,22,0.45) 0%, rgba(234,179,8,0.2) ${chance}%, #14171f ${chance + 8}%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:4px solid #14171f; position:relative; }
+          .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
+          .up-lbl.t { top:-18px; left:50%; transform:translateX(-50%); color:#22c55e; }
+          .up-lbl.b { bottom:-18px; left:50%; transform:translateX(-50%); color:#ef4444; }
+          .up-lbl.l { left:-30px; top:50%; transform:translateY(-50%); }
+          .up-lbl.r { right:-30px; top:50%; transform:translateY(-50%); }
+          .up-needle { position:absolute; inset:-8px; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
+          .up-needle::before { content:'▼'; position:absolute; top:-2px; left:50%; transform:translateX(-50%); color:#f97316; font-size:20px; text-shadow:0 0 10px #f97316; }
           .up-go { width:100%; background:linear-gradient(90deg,#f97316,#fb923c); color:#fff; border:none; padding:12px; border-radius:6px; font-weight:800; font-size:14px; cursor:pointer; text-transform:uppercase; }
           .up-go:disabled { opacity:0.5; cursor:not-allowed; }
           .up-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
@@ -426,12 +446,16 @@
               <b style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
             </div>
           </div>
-          <div class="up-wheel-wrap">
+          <div class="up-wheel-wrap" style="padding:18px 28px;">
             <div class="up-wheel">
+              <span class="up-lbl t">100%</span>
+              <span class="up-lbl b">0%</span>
+              <span class="up-lbl l">50%</span>
+              <span class="up-lbl r">50%</span>
               <div id="up-needle" class="up-needle"></div>
               <div class="up-wheel-in">
-                <div style="font-size:28px;font-weight:800;color:#eab308;">${chance.toFixed(2)}%</div>
-                <div style="font-size:11px;color:#94a3b8;" id="up-msg">${chance >= 50 ? 'высокий шанс' : (chance > 0 ? 'риск' : 'выбери скин')}</div>
+                <div style="font-size:30px;font-weight:800;color:#eab308;">${chance.toFixed(2)}%</div>
+                <div style="font-size:11px;color:#cbd5e1;" id="up-msg">${chance >= 50 ? 'высокий шанс' : (chance > 0 ? 'риск' : 'выбери скин')}</div>
               </div>
             </div>
             <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
@@ -537,7 +561,7 @@
 
           selMyIdx = null;
           addBal = 0;
-          alert(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.');
+          showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
         }, 3600);
       };
