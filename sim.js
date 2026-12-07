@@ -485,7 +485,8 @@
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
           .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:none; }
-          .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; }
+          .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; overflow:hidden; }
+          .up-wheel-in::before { content:''; position:absolute; inset:26px; opacity:0.08; pointer-events:none; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%2394a3b8'><path d='M36 10h-8l-2 6h12l-2-6zm4 8H24c-6 4-10 12-10 22 0 11 8 18 18 18s18-7 18-18c0-10-4-18-10-22z'/></svg>") center/contain no-repeat; }
           .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
           .up-lbl.t { top:6px; left:50%; transform:translateX(-50%); }
           .up-lbl.b { bottom:6px; left:50%; transform:translateX(-50%); color:#fff; }
@@ -511,8 +512,8 @@
         </div>
         <div class="up-top">
           <div class="up-slot">
-            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItem ? myItem.name : 'Выберите ваш предмет ниже'}</div>
-            <div style="text-align:center;margin:10px 0;">${myItem ? `<img src="${fixImg(myItem.img)}" style="width:150px;height:105px;object-fit:contain;" />` : '<div style="font-size:40px;color:#334155;">🔫</div>'}</div>
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItem ? myItem.name : 'Выберите предмет на апгрейд'}</div>
+            <div style="text-align:center;margin:10px 0;">${myItem ? `<img src="${fixImg(myItem.img)}" style="width:150px;height:105px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
               <b>${myItem ? myItem.name.split('|')[0] : '—'}</b>
               <b id="up-my-total" style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
@@ -533,8 +534,8 @@
             <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
           </div>
           <div class="up-slot">
-            <div style="font-size:12px;color:#94a3b8;text-align:center;">${selTarget ? selTarget.name : 'Оружие, которое хотите получить'}</div>
-            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:150px;height:105px;object-fit:contain;" />` : ''}</div>
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">${selTarget ? selTarget.name : 'Выберите оружие, которое хотите получить'}</div>
+            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:150px;height:105px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3b82f6;padding-top:8px;">
               <b>${selTarget ? selTarget.name.split('|')[0] : '—'}</b>
               <b style="color:#f97316;">${selTarget ? selTarget.price.toFixed(2) : 0} ₽</b>
