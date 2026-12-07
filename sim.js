@@ -751,7 +751,7 @@
       { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
       { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
     ];
-    box.innerHTML = `<style>.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
+    box.innerHTML = `<style>@keyframes cbSlideDown{from{opacity:0;transform:translateY(-36px) scale(0.92);}to{opacity:1;transform:translateY(0) scale(1);}}.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;animation:cbSlideDown 0.4s cubic-bezier(0.22,1,0.36,1);}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
     function pushDrop(it) {
       const parts = (it.name || 'Скин').split('|');
       const w = parts[0].trim();
