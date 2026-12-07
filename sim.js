@@ -12,14 +12,24 @@
   }
   function playWin() { playSfx('win'); }
   function playLose() { playSfx('lose'); }
+  let tickCtx = null;
   function playTick() {
     if (!soundOn) return;
     try {
-      const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
-      const a = new Audio((sub ? '../' : './') + 'sounds/tick.ogg');
-      a.volume = 0.2;
-      a.play().catch(() => {});
-      setTimeout(() => { try { a.pause(); } catch {} }, 80);
+      if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (tickCtx.state === 'suspended') tickCtx.resume();
+      const t = tickCtx.currentTime;
+      const osc = tickCtx.createOscillator();
+      const g = tickCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(1200, t);
+      osc.frequency.exponentialRampToValueAtTime(280, t + 0.015);
+      g.gain.setValueAtTime(0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.016);
+      osc.connect(g);
+      g.connect(tickCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.018);
     } catch {}
   }
 
