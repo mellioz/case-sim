@@ -737,23 +737,29 @@
     const box = document.getElementById('live-drops');
     if (!box) return;
     const pool = [
-      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
-      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
-      { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
-      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' },
-      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
-      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' }
+      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png', bg: 'linear-gradient(135deg,#4c1d95,#1e1b4b)' },
+      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png', bg: 'linear-gradient(135deg,#7f1d1d,#2a1015)' },
+      { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png', bg: 'linear-gradient(135deg,#713f12,#271808)' },
+      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png', bg: 'linear-gradient(135deg,#713f12,#271808)' },
+      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png', bg: 'linear-gradient(135deg,#831843,#2d0c1c)' },
+      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
+      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
     ];
     box.innerHTML = '';
     function pushDrop(it) {
+      const parts = (it.name || 'Скин').split('|');
+      const w = parts[0].trim();
+      const s = (parts[1] || '').trim();
+      const bg = it.bg || (it.price >= 5000 ? 'linear-gradient(135deg,#713f12,#271808)' : (it.price >= 1500 ? 'linear-gradient(135deg,#7f1d1d,#2a1015)' : (it.price >= 500 ? 'linear-gradient(135deg,#581c87,#1e1033)' : 'linear-gradient(135deg,#1e3a8a,#0f172a)')));
       const el = document.createElement('div');
-      el.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #262c3a;background:#161a24;';
-      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:48px;height:36px;object-fit:contain;flex-shrink:0;" /><div style="min-width:0;"><div style="font-size:11px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div><div style="font-size:11px;font-weight:700;color:#f97316;">${it.price} ₽</div></div>`;
+      el.title = `${it.name} — ${it.price} ₽`;
+      el.style.cssText = `position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;background:${bg};text-align:center;cursor:pointer;`;
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div>`;
       box.prepend(el);
-      while (box.children.length > 10) box.lastElementChild.remove();
+      while (box.children.length > 16) box.lastElementChild.remove();
     }
     window.pushLiveDrop = pushDrop;
-    for (let i = 0; i < 8; i++) pushDrop(pool[Math.floor(Math.random() * pool.length)]);
+    for (let i = 0; i < 14; i++) pushDrop(pool[Math.floor(Math.random() * pool.length)]);
     setInterval(() => pushDrop(pool[Math.floor(Math.random() * pool.length)]), 4500);
   }
 
