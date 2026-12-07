@@ -390,7 +390,27 @@
       { name: 'AWP | Скоростной зверь', price: 2100, img: './_external/cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png' },
       { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
       { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
-      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' }
+      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
+      { name: '★ StatTrak™ Фальшион | Африканская сетка', price: 5010, img: './_external/cdn6.gamecontent.io/images/skin/1342/middle-5c793d3718a31.png' },
+      { name: '★ Нож «Бродяга» | Северный лес', price: 5749, img: './_external/cdn6.gamecontent.io/images/skin/10120/middle-5de0f671dacc3.png' },
+      { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
+      { name: 'M4A1-S | Огонь Чантико', price: 7460, img: './_external/cdn6.gamecontent.io/images/skin/2133/middle-5c793dcad6460.png' },
+      { name: '★ Перчатки спецназа | Градиент', price: 8307, img: './_external/cdn6.gamecontent.io/images/skin/3713/middle-5c793f6f85484.png' },
+      { name: '★ Штык-нож | Ультрафиолет', price: 10124, img: './_external/cdn6.gamecontent.io/images/skin/1005/middle-5c793cb2a26b3.png' },
+      { name: '★ Нож с лезвием-крюком | Гамма-волны', price: 10789, img: './_external/cdn6.gamecontent.io/images/skin/2190/middle-5c793df1dc0e7.png' },
+      { name: 'Наклейка | Titan (голографическая) | Кёльн 2014', price: 13999, img: './_external/cdn6.gamecontent.io/images/skin/5159/middle-5c794094e76ba.png' },
+      { name: 'StatTrak™ AK-47 | Топливный инжектор', price: 14849, img: './_external/cdn6.gamecontent.io/images/skin/1913/middle-5c793db3b2970.png' },
+      { name: '★ Штык-нож | Зуб тигра', price: 17800, img: './_external/cdn6.gamecontent.io/images/skin/1016/middle-5c793cba5b98c.png' },
+      { name: '★ Штык-нож M9 | Сажа', price: 20154, img: './_external/cdn6.gamecontent.io/images/skin/279/middle-5c793b35b8987.png' },
+      { name: '★ StatTrak™ Нож «Бродяга» | Градиент', price: 22523, img: './_external/cdn6.gamecontent.io/images/skin/10695/middle-5e1b5c4a2fc79.png' },
+      { name: '★ StatTrak™ Складной нож | Градиент', price: 24561, img: './_external/cdn6.gamecontent.io/images/skin/391/middle-5c793b7981ed4.png' },
+      { name: '★ Нож-бабочка | Городская маскировка', price: 30780, img: './_external/cdn6.gamecontent.io/images/skin/783/middle-5c793c4c869c2.png' },
+      { name: '★ Нож-бабочка | Ночь', price: 35555, img: './_external/cdn6.gamecontent.io/images/skin/780/middle-5c793c4ab88ad.png' },
+      { name: 'Desert Eagle | Буря на закате', price: 40478, img: './_external/cdn6.gamecontent.io/images/skin/1288/middle-5c793d1781a98.png' },
+      { name: '★ Керамбит | Поверхностная закалка', price: 50000, img: './_external/cdn6.gamecontent.io/images/skin/318/middle-5c793b4bbe0e7.png' },
+      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' },
+      { name: '★ Нож-бабочка | Волны', price: 148800, img: './_external/cdn6.gamecontent.io/images/skin/2862/middle-5c793edd9cc99.png' },
+      { name: 'StatTrak™ M4A4 | Вой', price: 680000, img: './_external/cdn6.gamecontent.io/images/skin/1855/middle-5c793d91afa1f.png' }
     ];
 
     let selMyIdx = null;
