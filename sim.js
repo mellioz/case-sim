@@ -400,6 +400,20 @@
 
     function getInv() { return JSON.parse(localStorage.getItem('cb_sim_inv') || '[]'); }
 
+    let prevHalf = 0;
+
+    function updateWheelAnim(newHalf) {
+      const w = app.querySelector('.up-wheel');
+      if (!w) return;
+      w.style.transition = 'none';
+      w.style.setProperty('--half', prevHalf + 'deg');
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        w.style.transition = '--half 0.45s cubic-bezier(0.22,1,0.36,1)';
+        w.style.setProperty('--half', newHalf + 'deg');
+        prevHalf = newHalf;
+      }));
+    }
+
     function render() {
       const inv = getInv();
       const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
@@ -414,11 +428,12 @@
 
       app.innerHTML = `
         <style>
+          @property --half { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
           .up-top { display:grid; grid-template-columns:1fr 260px 1fr; gap:16px; align-items:center; margin:16px 0; }
           @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-          .up-wheel { width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:${wheelBg}; box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:2px dashed #334155; }
+          .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:2px dashed #334155; }
           .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; }
           .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
           .up-lbl.t { top:6px; left:50%; transform:translateX(-50%); }
@@ -507,6 +522,17 @@
           const want = Math.max(100, myTotal * Number(b.getAttribute('data-mult')));
           selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
           render();
+    }
+    const origRender = render;
+    render = function () {
+      origRender();
+      const inv = getInv();
+      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
+      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      updateWheelAnim(ch * 1.8);
+    };
+    render();
         };
       });
       app.querySelectorAll('[data-ch]').forEach((b) => {
@@ -515,6 +541,17 @@
           const want = myTotal > 0 ? (myTotal * 90) / ch : 500;
           selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
           render();
+    }
+    const origRender = render;
+    render = function () {
+      origRender();
+      const inv = getInv();
+      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
+      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      updateWheelAnim(ch * 1.8);
+    };
+    render();
         };
       });
 
@@ -568,10 +605,32 @@
           addBal = 0;
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
+    }
+    const origRender = render;
+    render = function () {
+      origRender();
+      const inv = getInv();
+      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
+      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      updateWheelAnim(ch * 1.8);
+    };
+    render();
         }, 3600);
       };
     }
 
+    render();
+    }
+    const origRender = render;
+    render = function () {
+      origRender();
+      const inv = getInv();
+      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
+      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      updateWheelAnim(ch * 1.8);
+    };
     render();
   }
 
