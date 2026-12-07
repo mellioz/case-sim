@@ -177,11 +177,117 @@
     };
   }
 
+  function initCasePage() {
+    if (!location.pathname.includes('/case/')) return;
+    const items = [];
+    document.querySelectorAll('.item, .case-item, [class*="skin"], [class*="item-card"]').forEach((el) => {
+      const img = el.querySelector('img');
+      if (!img || !img.src || img.src.includes('svg')) return;
+      const text = (el.innerText || '').trim();
+      const priceM = text.match(/(\d+(?:[.,]\d+)?)\s*₽/);
+      const price = priceM ? parseFloat(priceM[1].replace(',', '.')) : Math.floor(50 + Math.random() * 900);
+      const name = text.replace(/\d+(?:[.,]\d+)?\s*₽/g, '').trim().split('\n')[0] || 'Скин CS2';
+      items.push({ name, price, img: img.getAttribute('src') });
+    });
+    if (!items.length) return;
+
+    const priceEl = document.querySelector('[class*="price"], .case-price, button');
+    const pm = priceEl ? (priceEl.innerText || '').match(/(\d+(?:[.,]\d+)?)\s*₽/) : null;
+    const casePrice = pm ? parseFloat(pm[1].replace(',', '.')) : 199;
+
+    const host = document.querySelector('main, .content, .container, #app') || document.body;
+    const box = document.createElement('div');
+    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;';
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <b style="font-size:16px;text-transform:uppercase;">Открытие кейса</b>
+        <button id="cb-spin-go" style="background:#f97316;color:#fff;border:none;padding:10px 22px;border-radius:6px;font-weight:700;cursor:pointer;">ОТКРЫТЬ ЗА ${casePrice} ₽</button>
+      </div>
+      <div style="position:relative;overflow:hidden;height:140px;background:#12151c;border:1px solid #262c3a;border-radius:8px;">
+        <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f97316;z-index:10;transform:translateX(-50%);"></div>
+        <div id="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>
+      </div>
+      <div id="cb-drop-modal" style="display:none;margin-top:14px;background:#12151c;border:1px solid #f97316;border-radius:8px;padding:14px;text-align:center;">
+        <img id="cb-d-img" style="width:120px;height:90px;object-fit:contain;" />
+        <div id="cb-d-name" style="font-weight:700;margin-top:6px;"></div>
+        <div id="cb-d-price" style="color:#f97316;font-weight:700;margin:4px 0 10px;"></div>
+        <button id="cb-d-keep" style="background:#22c55e;color:#052e16;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;margin-right:8px;">В инвентарь</button>
+        <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;">Продать</button>
+      </div>
+    `;
+    host.prepend(box);
+
+    let spinning = false;
+    let lastDrop = null;
+    const track = document.getElementById('cb-track');
+    const modal = document.getElementById('cb-drop-modal');
+
+    document.getElementById('cb-spin-go').onclick = () => {
+      if (spinning) return;
+      if (getBal() < casePrice) return alert('Недостаточно средств! Нажми на кошелёк в шапке.');
+      setBal(getBal() - casePrice);
+      spinning = true;
+      modal.style.display = 'none';
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0)';
+      track.innerHTML = '';
+
+      const winIdx = 36;
+      let winItem = null;
+      for (let i = 0; i < 46; i++) {
+        const it = items[Math.floor(Math.random() * items.length)];
+        if (i === winIdx) winItem = it;
+        const tile = document.createElement('div');
+        tile.style.cssText = 'flex:0 0 130px;height:116px;margin:0 5px;background:#1a1e28;border-radius:6px;border-bottom:3px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
+        tile.innerHTML = `<img src="${it.img}" style="width:84px;height:60px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
+        track.appendChild(tile);
+      }
+
+      const boxW = track.parentElement.clientWidth;
+      const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        track.style.transition = 'transform 4.4s cubic-bezier(0.08, 0.85, 0.12, 1)';
+        track.style.transform = `translateX(-${offset}px)`;
+      }));
+
+      setTimeout(() => {
+        spinning = false;
+        lastDrop = winItem;
+        const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
+        st.cases += 1;
+        if (!st.best || winItem.price > st.best.price) st.best = winItem;
+        localStorage.setItem('cb_sim_stats', JSON.stringify(st));
+
+        document.getElementById('cb-d-img').src = winItem.img;
+        document.getElementById('cb-d-name').textContent = winItem.name;
+        document.getElementById('cb-d-price').textContent = winItem.price + ' ₽';
+        modal.style.display = 'block';
+      }, 4500);
+    };
+
+    document.getElementById('cb-d-keep').onclick = () => {
+      if (lastDrop) {
+        const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+        inv.unshift(lastDrop);
+        localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
+      }
+      lastDrop = null;
+      modal.style.display = 'none';
+    };
+
+    document.getElementById('cb-d-sell').onclick = () => {
+      if (lastDrop) setBal(getBal() + lastDrop.price);
+      lastDrop = null;
+      modal.style.display = 'none';
+    };
+  }
+
   window.CBSim = { getBal, setBal };
   function init() {
     renderBal();
     hookWallet();
     renderProfileApp();
+    initCasePage();
   }
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
