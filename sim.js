@@ -522,17 +522,6 @@
           const want = Math.max(100, myTotal * Number(b.getAttribute('data-mult')));
           selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
           render();
-    }
-    const origRender = render;
-    render = function () {
-      origRender();
-      const inv = getInv();
-      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const myTotal = (myItem ? myItem.price : 0) + addBal;
-      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
-      updateWheelAnim(ch * 1.8);
-    };
-    render();
         };
       });
       app.querySelectorAll('[data-ch]').forEach((b) => {
@@ -541,17 +530,6 @@
           const want = myTotal > 0 ? (myTotal * 90) / ch : 500;
           selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
           render();
-    }
-    const origRender = render;
-    render = function () {
-      origRender();
-      const inv = getInv();
-      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const myTotal = (myItem ? myItem.price : 0) + addBal;
-      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
-      updateWheelAnim(ch * 1.8);
-    };
-    render();
         };
       });
 
@@ -605,32 +583,11 @@
           addBal = 0;
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
-    }
-    const origRender = render;
-    render = function () {
-      origRender();
-      const inv = getInv();
-      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const myTotal = (myItem ? myItem.price : 0) + addBal;
-      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
-      updateWheelAnim(ch * 1.8);
-    };
-    render();
         }, 3600);
       };
+      updateWheelAnim(halfDeg);
     }
 
-    render();
-    }
-    const origRender = render;
-    render = function () {
-      origRender();
-      const inv = getInv();
-      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const myTotal = (myItem ? myItem.price : 0) + addBal;
-      const ch = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
-      updateWheelAnim(ch * 1.8);
-    };
     render();
   }
 
