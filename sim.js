@@ -1,4 +1,9 @@
 (function () {
+  function fixImg(src) {
+    if (!src) return '';
+    const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+    return src.replace(/^(?:\.\.\/|\.\/)+_external\//, (sub ? '../' : './') + '_external/');
+  }
   const KEY = 'cb_sim_balance';
   if (localStorage.getItem(KEY) === null) localStorage.setItem(KEY, '1000');
 
@@ -148,7 +153,7 @@
         d.className = 'cb-p-item';
         d.innerHTML = `
           <div style="color:#f97316;font-weight:700;font-size:13px;">${it.price} ₽</div>
-          <div style="text-align:center;margin:10px 0;"><img src="${it.img || ''}" style="width:110px;height:80px;object-fit:contain;" /></div>
+          <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:110px;height:80px;object-fit:contain;" /></div>
           <div style="font-size:12px;font-weight:600;">${it.name}</div>
           <div class="cb-p-acts">
             <button class="cb-p-act" data-sell="${idx}">Продать</button>
@@ -356,11 +361,197 @@
     };
   }
 
+  function initUpgradeApp() {
+    const app = document.getElementById('upgrade-app');
+    if (!app) return;
+
+    const TARGETS = [
+      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Древесная гадюка', price: 290, img: './_external/cdn6.gamecontent.io/images/skin/17309/middle-63ef4470408d0.png' },
+      { name: 'AWP | Мортис', price: 350, img: './_external/cdn6.gamecontent.io/images/skin/17393/middle-64ba3d5c16387.png' },
+      { name: 'AWP | Элитное снаряжение', price: 420, img: './_external/cdn6.gamecontent.io/images/skin/4107/middle-5c793fa9908ee.png' },
+      { name: 'AWP | Боец', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
+      { name: 'AWP | Скоростной зверь', price: 2100, img: './_external/cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png' },
+      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
+      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
+      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' }
+    ];
+
+    let selMyIdx = null;
+    let selTarget = TARGETS[4];
+    let addBal = 0;
+    let spinning = false;
+
+    function getInv() { return JSON.parse(localStorage.getItem('cb_sim_inv') || '[]'); }
+
+    function render() {
+      const inv = getInv();
+      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
+      const maxAdd = Math.floor(getBal());
+      if (addBal > maxAdd) addBal = maxAdd;
+      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const chance = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      const deg = (chance / 100) * 360;
+
+      app.innerHTML = `
+        <style>
+          .up-top { display:grid; grid-template-columns:1fr 260px 1fr; gap:16px; align-items:center; margin:16px 0; }
+          @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
+          .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
+          .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
+          .up-wheel { width:200px; height:200px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(#22c55e 0deg ${deg}deg, #262c3a ${deg}deg 360deg); box-shadow:0 0 24px rgba(0,0,0,0.5); }
+          .up-wheel-in { width:172px; height:172px; border-radius:50%; background:#14171f; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; }
+          .up-needle { position:absolute; inset:-6px; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
+          .up-needle::before { content:'▼'; position:absolute; top:-4px; left:50%; transform:translateX(-50%); color:#f97316; font-size:20px; text-shadow:0 0 8px #f97316; }
+          .up-go { width:100%; background:linear-gradient(90deg,#f97316,#fb923c); color:#fff; border:none; padding:12px; border-radius:6px; font-weight:800; font-size:14px; cursor:pointer; text-transform:uppercase; }
+          .up-go:disabled { opacity:0.5; cursor:not-allowed; }
+          .up-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+          .up-mults { display:flex; gap:6px; flex-wrap:wrap; }
+          .up-mbtn { background:#1a1e28; border:1px solid #262c3a; color:#cbd5e1; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; }
+          .up-mbtn:hover { border-color:#f97316; color:#fff; }
+          .up-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+          @media(max-width:900px){ .up-cols{grid-template-columns:1fr;} }
+          .up-box { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:14px; }
+          .up-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:8px; max-height:360px; overflow-y:auto; margin-top:10px; }
+          .up-card { background:#12151c; border:1px solid #262c3a; border-radius:6px; padding:8px; cursor:pointer; text-align:center; }
+          .up-card.sel { border-color:#f97316; box-shadow:0 0 0 1px #f97316; }
+        </style>
+        <div class="up-top">
+          <div class="up-slot">
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItem ? myItem.name : 'Выберите ваш предмет ниже'}</div>
+            <div style="text-align:center;margin:10px 0;">${myItem ? `<img src="${fixImg(myItem.img)}" style="width:150px;height:105px;object-fit:contain;" />` : '<div style="font-size:40px;color:#334155;">🔫</div>'}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
+              <b>${myItem ? myItem.name.split('|')[0] : '—'}</b>
+              <b style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
+            </div>
+          </div>
+          <div class="up-wheel-wrap">
+            <div class="up-wheel">
+              <div id="up-needle" class="up-needle"></div>
+              <div class="up-wheel-in">
+                <div style="font-size:28px;font-weight:800;color:#eab308;">${chance.toFixed(2)}%</div>
+                <div style="font-size:11px;color:#94a3b8;" id="up-msg">${chance >= 50 ? 'высокий шанс' : (chance > 0 ? 'риск' : 'выбери скин')}</div>
+              </div>
+            </div>
+            <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
+          </div>
+          <div class="up-slot">
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">${selTarget ? selTarget.name : 'Оружие, которое хотите получить'}</div>
+            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:150px;height:105px;object-fit:contain;" />` : ''}</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3b82f6;padding-top:8px;">
+              <b>${selTarget ? selTarget.name.split('|')[0] : '—'}</b>
+              <b style="color:#f97316;">${selTarget ? selTarget.price.toFixed(2) : 0} ₽</b>
+            </div>
+          </div>
+        </div>
+        <div class="up-bar">
+          <div style="display:flex;align-items:center;gap:10px;background:#1a1e28;border:1px solid #262c3a;padding:8px 14px;border-radius:6px;">
+            <span style="font-size:12px;color:#94a3b8;">Добавить баланс:</span>
+            <input id="up-bal-sl" type="range" min="0" max="${maxAdd}" value="${addBal}" style="accent-color:#f97316;" />
+            <b style="color:#f97316;font-size:13px;">${addBal} ₽</b>
+          </div>
+          <div class="up-mults">
+            <button class="up-mbtn" data-mult="2">x2</button>
+            <button class="up-mbtn" data-mult="4">x4</button>
+            <button class="up-mbtn" data-mult="9">x9</button>
+            <button class="up-mbtn" data-ch="25">25%</button>
+            <button class="up-mbtn" data-ch="55">55%</button>
+            <button class="up-mbtn" data-ch="75">75%</button>
+          </div>
+        </div>
+        <div class="up-cols">
+          <div class="up-box">
+            <div style="font-size:13px;font-weight:700;">Мои предметы (${inv.length})</div>
+            <div class="up-grid" id="up-my-grid"></div>
+          </div>
+          <div class="up-box">
+            <div style="font-size:13px;font-weight:700;">Выберите предмет</div>
+            <div class="up-grid" id="up-tg-grid"></div>
+          </div>
+        </div>
+      `;
+
+      const sl = document.getElementById('up-bal-sl');
+      if (sl) sl.oninput = (e) => { addBal = Number(e.target.value); render(); };
+
+      app.querySelectorAll('[data-mult]').forEach((b) => {
+        b.onclick = () => {
+          const want = Math.max(100, myTotal * Number(b.getAttribute('data-mult')));
+          selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
+          render();
+        };
+      });
+      app.querySelectorAll('[data-ch]').forEach((b) => {
+        b.onclick = () => {
+          const ch = Number(b.getAttribute('data-ch'));
+          const want = myTotal > 0 ? (myTotal * 90) / ch : 500;
+          selTarget = TARGETS.reduce((a, c) => Math.abs(c.price - want) < Math.abs(a.price - want) ? c : a);
+          render();
+        };
+      });
+
+      const myGrid = document.getElementById('up-my-grid');
+      if (!inv.length) myGrid.innerHTML = '<div style="color:#64748b;font-size:12px;">Нет предметов</div>';
+      inv.forEach((it, idx) => {
+        const d = document.createElement('div');
+        d.className = 'up-card' + (selMyIdx === idx ? ' sel' : '');
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.onclick = () => { if (!spinning) { selMyIdx = selMyIdx === idx ? null : idx; render(); } };
+        myGrid.appendChild(d);
+      });
+
+      const tgGrid = document.getElementById('up-tg-grid');
+      TARGETS.forEach((it) => {
+        const d = document.createElement('div');
+        d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.onclick = () => { if (!spinning) { selTarget = it; render(); } };
+        tgGrid.appendChild(d);
+      });
+
+      document.getElementById('up-go').onclick = () => {
+        if (spinning || chance <= 0) return;
+        spinning = true;
+        document.getElementById('up-go').disabled = true;
+        if (addBal > 0) setBal(getBal() - addBal);
+
+        const roll = Math.random() * 100;
+        const win = roll <= chance;
+        const targetDeg = win ? (Math.random() * deg) : (deg + Math.random() * (360 - deg));
+        const totalRot = 1440 + targetDeg;
+        const needle = document.getElementById('up-needle');
+        requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
+
+        setTimeout(() => {
+          spinning = false;
+          const arr = getInv();
+          if (selMyIdx !== null) arr.splice(selMyIdx, 1);
+          if (win) arr.unshift({ ...selTarget });
+          localStorage.setItem('cb_sim_inv', JSON.stringify(arr));
+
+          const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
+          st.upgrades += 1;
+          if (win && (!st.best || selTarget.price > st.best.price)) st.best = { ...selTarget };
+          localStorage.setItem('cb_sim_stats', JSON.stringify(st));
+
+          selMyIdx = null;
+          addBal = 0;
+          alert(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.');
+          render();
+        }, 3600);
+      };
+    }
+
+    render();
+  }
+
   window.CBSim = { getBal, setBal };
   function init() {
     renderBal();
     hookWallet();
     renderProfileApp();
+    initUpgradeApp();
     initCasePage();
   }
   if (document.readyState === 'loading') {
