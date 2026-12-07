@@ -513,13 +513,16 @@
         </div>
         <div class="up-top">
           <div class="up-slot">
-            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItems.length ? (myItems.length === 1 ? myItems[0].name : `Выбрано ${myItems.length} шт. (можно ещё ${6 - myItems.length})`) : 'Выберите до 6 предметов на апгрейд'}</div>
+            <div style="font-size:12px;color:#cbd5e1;text-align:center;">${myItems.length ? (myItems.length < 6 ? `Можно добавить еще ${6 - myItems.length} предметов` : 'Максимум 6 предметов') : 'Выберите до 6 предметов на апгрейд'}</div>
             <div style="text-align:center;margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
               ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:190px;height:135px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:74px;height:54px;object-fit:contain;" />`).join(''))}
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
-              <b>${myItems.length === 1 ? myItems[0].name.split('|')[0] : (myItems.length > 1 ? `${myItems.length} предм.` : '—')}</b>
-              <b id="up-my-total" style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #a855f7;padding-bottom:8px;">
+              <div>
+                <div style="font-size:12px;color:#94a3b8;">${myItems.length === 1 ? myItems[0].name.split('|')[0].trim() : (myItems.length > 1 ? `Выбрано: ${myItems.length} шт.` : '—')}</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">${myItems.length === 1 ? (myItems[0].name.split('|')[1] || '').trim() : ''}</div>
+              </div>
+              <b id="up-my-total" style="color:#f97316;font-size:16px;">${myTotal.toFixed(2)} ₽</b>
             </div>
           </div>
           <div class="up-wheel-wrap" style="padding:18px 28px;">
@@ -537,11 +540,14 @@
             <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
           </div>
           <div class="up-slot">
-            <div style="font-size:12px;color:#94a3b8;text-align:center;">${selTarget ? selTarget.name : 'Выберите оружие, которое хотите получить'}</div>
+            <div style="font-size:12px;color:#cbd5e1;text-align:center;">Оружие, которое хотите получить</div>
             <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:190px;height:135px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
-            <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3b82f6;padding-top:8px;">
-              <b>${selTarget ? selTarget.name.split('|')[0] : '—'}</b>
-              <b style="color:#f97316;">${selTarget ? selTarget.price.toFixed(2) : 0} ₽</b>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #3b82f6;padding-bottom:8px;">
+              <div>
+                <div style="font-size:12px;color:#94a3b8;">${selTarget ? selTarget.name.split('|')[0].trim() : '—'}</div>
+                <div style="font-size:14px;font-weight:700;color:#fff;">${selTarget ? (selTarget.name.split('|')[1] || '').trim() : ''}</div>
+              </div>
+              <b style="color:#f97316;font-size:16px;">${selTarget ? selTarget.price.toFixed(2) : '0.00'} ₽</b>
             </div>
           </div>
         </div>
