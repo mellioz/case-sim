@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Профиль — Case Battle</title>
+  <link rel="stylesheet" href="./css/app.css" onerror="this.remove()" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #14171f; color: #e2e8f0; }
+    .cb-header {
+      background: #1a1e28; border-bottom: 1px solid #262c3a; padding: 12px 24px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .cb-logo { font-size: 20px; font-weight: 800; color: #f97316; text-decoration: none; }
+    .cb-logo span { color: #fff; }
+    .cb-nav { display: flex; gap: 18px; }
+    .cb-nav a { color: #94a3b8; text-decoration: none; font-size: 13px; font-weight: 600; text-transform: uppercase; }
+    .cb-nav a:hover { color: #fff; }
+    .cb-user { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .cb-bal { color: #f97316; font-weight: 700; }
+    .wrap { max-width: 1120px; margin: 24px auto; padding: 0 16px; }
+    h1.page-title { text-align: center; font-size: 20px; font-weight: 600; letter-spacing: 1px; margin: 0 0 20px; color: #cbd5e1; }
+    .top-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 28px; }
+    @media (max-width: 900px) { .top-grid { grid-template-columns: 1fr; } }
+    .col-stack { display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #1a1e28; border: 1px solid #262c3a; border-radius: 6px; padding: 16px; }
+    .card-h { font-size: 13px; font-weight: 700; text-transform: uppercase; color: #f8fafc; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .muted { font-size: 12px; color: #64748b; }
+    .in-row { display: flex; gap: 8px; margin-top: 10px; }
+    .in-row input {
+      flex: 1; background: #12151c; border: 1px solid #262c3a; color: #cbd5e1;
+      padding: 8px 10px; border-radius: 4px; font-size: 12px;
+    }
+    .btn-out {
+      background: transparent; border: 1px solid #f97316; color: #fff; padding: 8px 14px;
+      border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; cursor: pointer;
+    }
+    .btn-out:hover { background: #f97316; }
+    .stat-row { display: flex; gap: 20px; align-items: center; margin: 12px 0; font-size: 20px; font-weight: 700; color: #f8fafc; }
+    .stat-item { display: flex; align-items: center; gap: 6px; }
+    .stat-item span { color: #f97316; font-size: 16px; }
+    .profile-box { text-align: center; }
+    .avatar-ring {
+      width: 78px; height: 78px; border-radius: 50%; border: 2px solid #f97316;
+      margin: 8px auto 12px; display: grid; place-items: center; font-size: 36px; background: #12151c;
+    }
+    .bal-row { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #262c3a; }
+    .best-drop { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+    .items-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .filters { display: flex; gap: 14px; font-size: 13px; color: #94a3b8; align-items: center; }
+    .items-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+    .item-card {
+      background: #1a1e28; border: 1px solid #262c3a; border-bottom: 3px solid #3b82f6;
+      border-radius: 6px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .item-price { font-size: 13px; font-weight: 700; color: #f97316; }
+    .item-img { font-size: 46px; text-align: center; margin: 12px 0; }
+    .item-name { font-size: 12px; font-weight: 600; color: #f8fafc; margin-bottom: 10px; }
+    .item-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .act-btn {
+      background: #12151c; border: 1px solid #262c3a; color: #cbd5e1; padding: 6px 4px;
+      border-radius: 4px; font-size: 10px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .act-btn:hover { border-color: #f97316; color: #fff; }
+  </style>
+</head>
+<body>
+  <header class="cb-header">
+    <a class="cb-logo" href="./index.html">CASE<span>BATTLE</span></a>
+    <nav class="cb-nav">
+      <a href="./index.html">Кейсы</a>
+      <a href="./upgrade.html">Апгрейд</a>
+      <a href="./contract.html">Контракты</a>
+      <a href="./giveaway.html">Розыгрыши</a>
+    </nav>
+    <div class="cb-user">
+      <span>На счете: <span class="cb-bal" id="user-balance">1000.00</span> ₽</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <h1 class="page-title">ПРОФИЛЬ</h1>
+
+    <div class="top-grid">
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-h">TRADE URL</div>
+          <div class="muted">Трейд-ссылка сохранена</div>
+          <div class="in-row">
+            <input value="https://steamcommunity.com/tradeoffer/new/" readonly />
+            <button class="btn-out" onclick="alert('Трейд-ссылка обновлена')">ОБНОВИТЬ</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">СТАТИСТИКА <span class="muted" style="text-transform:none;">Аккаунта</span></div>
+          <div class="stat-row">
+            <div class="stat-item"><span>📦</span> <b id="st-cases">0</b></div>
+            <div class="stat-item"><span>⏫</span> <b id="st-upgrades">0</b></div>
+            <div class="stat-item"><span>📜</span> <b id="st-contracts">0</b></div>
+          </div>
+          <div class="muted">ВЫВЕДЕНО В STEAM</div>
+          <div style="font-size:18px;font-weight:700;margin-top:4px;"><span id="st-withdrawn" style="color:#f97316;">0</span> ₽ <span class="muted" id="st-items">0 предметов</span></div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card profile-box">
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;">
+            <span>minet4ik</span>
+            <span>НАСТРОЙКИ ⚙️</span>
+          </div>
+          <div class="avatar-ring">🦖</div>
+          <div class="bal-row">
+            <div style="font-size:18px;font-weight:700;"><span id="p-bal">1000.00</span> ₽</div>
+            <button class="btn-out" onclick="topUp()">+ ПОПОЛНИТЬ</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h" style="justify-content:center;">ЛУЧШИЙ ДРОП</div>
+          <div class="best-drop" id="best-drop">
+            <div>
+              <div style="font-size:13px;font-weight:600;color:#94a3b8;">Пока нет дропа</div>
+              <div style="color:#f97316;font-weight:700;margin-top:4px;">0 ₽</div>
+            </div>
+            <div style="font-size:36px;">🎁</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-stack">
+        <div class="card">
+          <div class="card-h">Персональный купон</div>
+          <div class="in-row">
+            <input id="promo-in" placeholder="Введите код купона" />
+            <button class="btn-out" onclick="applyPromo()">ПРИМЕНИТЬ</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h">Добавьте E-mail</div>
+          <div class="muted">и получайте купоны</div>
+          <div class="in-row">
+            <input placeholder="Введите свой email" />
+            <button class="btn-out" onclick="alert('E-mail сохранён')">ОБНОВИТЬ</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 style="text-align:center;font-size:18px;font-weight:600;letter-spacing:1px;margin:0 0 16px;">ВАШИ ПРЕДМЕТЫ</h2>
+    <div class="items-head">
+      <div class="filters">
+        <span>☑ Весь дроп</span>
+        <span>☐ Новые (<b id="inv-cnt">0</b>)</span>
+      </div>
+      <button class="btn-out" id="sell-all-btn" onclick="sellAll()">НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ</button>
+    </div>
+    <div class="items-grid" id="items-grid"></div>
+  </div>
+
+  <script src="./sim.js"></script>
+  <script>
+    function loadStats() {
+      const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
+      document.getElementById('st-cases').textContent = st.cases;
+      document.getElementById('st-upgrades').textContent = st.upgrades;
+      document.getElementById('st-contracts').textContent = st.contracts;
+      document.getElementById('st-withdrawn').textContent = st.withdrawn;
+      document.getElementById('st-items').textContent = st.items + ' предметов';
+      if (st.best) {
+        document.getElementById('best-drop').innerHTML = `
+          <div>
+            <div style="font-size:13px;font-weight:600;">${st.best.name}</div>
+            <div style="color:#f97316;font-weight:700;margin-top:4px;">${st.best.price} ₽</div>
+          </div>
+          <div style="font-size:36px;">${st.best.emoji || '🔫'}</div>`;
+      }
+    }
+
+    function renderItems() {
+      const bal = window.CBSim ? window.CBSim.getBal() : 1000;
+      document.getElementById('p-bal').textContent = bal.toFixed(2);
+      document.getElementById('user-balance').textContent = bal.toFixed(2);
+
+      const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+      document.getElementById('inv-cnt').textContent = inv.length;
+      const sellBtn = document.getElementById('sell-all-btn');
+      sellBtn.textContent = inv.length ? `ПРОДАТЬ ВСЕ СКИНЫ (${inv.reduce((s,i)=>s+i.price,0).toFixed(0)} ₽)` : 'НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ';
+
+      const grid = document.getElementById('items-grid');
+      grid.innerHTML = inv.length ? '' : '<div class="muted">Пока нет предметов — открой кейс!</div>';
+      inv.forEach((it, idx) => {
+        const d = document.createElement('div');
+        d.className = 'item-card';
+        d.innerHTML = `
+          <div class="item-price">${it.price} ₽</div>
+          <div class="item-img">${it.emoji || '🔫'}</div>
+          <div class="item-name">${it.name}</div>
+          <div class="item-actions">
+            <button class="act-btn" onclick="sellItem(${idx})">Продать</button>
+            <button class="act-btn" onclick="location.href='./upgrade.html'">Апгрейд</button>
+            <button class="act-btn" onclick="location.href='./contract.html'">Контракт</button>
+          </div>`;
+        grid.appendChild(d);
+      });
+    }
+
+    function topUp() {
+      window.CBSim.setBal(window.CBSim.getBal() + 1000);
+      renderItems();
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promo-in').value.trim();
+      if (!code) return;
+      window.CBSim.setBal(window.CBSim.getBal() + 500);
+      document.getElementById('promo-in').value = '';
+      renderItems();
+      alert('Купон применён: +500 ₽');
+    }
+
+    function sellItem(idx) {
+      const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+      const it = inv[idx];
+      if (!it) return;
+      inv.splice(idx, 1);
+      localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
+      window.CBSim.setBal(window.CBSim.getBal() + it.price);
+      renderItems();
+    }
+
+    function sellAll() {
+      const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+      if (!inv.length) return;
+      const sum = inv.reduce((s, i) => s + i.price, 0);
+      localStorage.setItem('cb_sim_inv', '[]');
+      window.CBSim.setBal(window.CBSim.getBal() + sum);
+      renderItems();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      renderItems();
+    });
+  </script>
+</body>
+</html>

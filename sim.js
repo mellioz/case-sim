@@ -25,6 +25,12 @@
         setBal(getBal() + 1000);
       }, true);
     }
+    const auth = document.getElementById('auth-block');
+    if (auth) {
+      auth.querySelectorAll('a[href*="user/"]').forEach((a) => {
+        a.href = location.pathname.includes('/case/') ? '../profile.html' : './profile.html';
+      });
+    }
   }
 
   window.CBSim = { getBal, setBal };
