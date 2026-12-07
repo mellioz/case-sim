@@ -417,6 +417,7 @@
     let selTarget = TARGETS[4];
     let addBal = 0;
     let spinning = false;
+    let fastMode = localStorage.getItem('cb_up_fast') === '1';
 
     function getInv() { return JSON.parse(localStorage.getItem('cb_sim_inv') || '[]'); }
 
@@ -476,6 +477,9 @@
           .up-card { background:#12151c; border:1px solid #262c3a; border-radius:6px; padding:8px; cursor:pointer; text-align:center; }
           .up-card.sel { border-color:#f97316; box-shadow:0 0 0 1px #f97316; }
         </style>
+        <div style="display:flex;justify-content:flex-start;margin-bottom:6px;">
+          <button id="up-fast-tgl" style="background:${fastMode ? '#f97316' : '#1a1e28'};color:${fastMode ? '#fff' : '#94a3b8'};border:1px solid ${fastMode ? '#f97316' : '#262c3a'};padding:6px 12px;border-radius:6px;font-size:12px;font-weight:700;cursor:pointer;">⚡ Быстрая прокрутка: ${fastMode ? 'ВКЛ' : 'ВЫКЛ'}</button>
+        </div>
         <div class="up-top">
           <div class="up-slot">
             <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItem ? myItem.name : 'Выберите ваш предмет ниже'}</div>
@@ -537,6 +541,14 @@
           </div>
         </div>
       `;
+
+      const fastBtn = document.getElementById('up-fast-tgl');
+      if (fastBtn) fastBtn.onclick = () => {
+        if (spinning) return;
+        fastMode = !fastMode;
+        localStorage.setItem('cb_up_fast', fastMode ? '1' : '0');
+        render();
+      };
 
       const sl = document.getElementById('up-bal-sl');
       if (sl) {
@@ -636,7 +648,9 @@
           { dur: 5.8, rot: 2160, curve: 'cubic-bezier(0.18, 0.88, 0.12, 1)' },
           { dur: 7.0, rot: 3240, curve: 'cubic-bezier(0.55, 0.0, 0.06, 1)' }
         ];
-        const anim = anims[Math.floor(Math.random() * anims.length)];
+        const anim = fastMode
+          ? { dur: 1.2, rot: 360, curve: 'cubic-bezier(0.15, 0.85, 0.2, 1)' }
+          : anims[Math.floor(Math.random() * anims.length)];
         const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
         needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
