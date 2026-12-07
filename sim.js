@@ -78,7 +78,11 @@
   }
 
   function pickWeighted(arr) {
-    const weights = arr.map((it) => 1 / Math.pow(Math.max(it.price || 50, 20), 1.15));
+    const boost = parseFloat(localStorage.getItem('cb_admin_case_boost') || '1');
+    const weights = arr.map((it) => {
+      const p = Math.max(it.price || 50, 20);
+      return boost >= 100 ? p : (1 / Math.pow(p, 1.15)) * (p > 500 ? boost : 1);
+    });
     const sum = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * sum;
     for (let i = 0; i < arr.length; i++) {
@@ -759,8 +763,9 @@
         document.getElementById('up-go').disabled = true;
         if (addBal > 0) setBal(getBal() - addBal);
 
+        const upBoost = parseFloat(localStorage.getItem('cb_admin_up_boost') || '0');
         const roll = Math.random() * 100;
-        const win = roll <= chance;
+        const win = upBoost >= 100 ? true : (roll <= Math.min(100, chance + upBoost));
         const targetDeg = win
           ? (Math.random() < 0.5 ? Math.random() * halfDeg : 360 - Math.random() * halfDeg)
           : (halfDeg + Math.random() * (360 - 2 * halfDeg));
@@ -929,11 +934,96 @@
     document.body.appendChild(b);
   }
 
+  function initAuthAndAdmin() {
+    if (document.getElementById('cb-auth-btn')) return;
+    const curUser = localStorage.getItem('cb_user') || '';
+    const isAdmin = curUser === 'KioMell';
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:8px;';
+    wrap.innerHTML = `
+      ${isAdmin ? '<button id="cb-adm-btn" style="background:#f97316;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">👑 Админ</button>' : ''}
+      <button id="cb-auth-btn" style="background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
+    `;
+    document.body.appendChild(wrap);
+
+    document.getElementById('cb-auth-btn').onclick = () => {
+      if (curUser && confirm(`Выйти из аккаунта ${curUser}?`)) {
+        localStorage.removeItem('cb_user');
+        location.reload();
+        return;
+      }
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:grid;place-items:center;';
+      m.innerHTML = `
+        <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:300px;color:#fff;">
+          <h3 style="margin:0 0 12px;">Вход в аккаунт</h3>
+          <input id="cb-l-in" placeholder="Логин" style="width:100%;padding:8px;margin-bottom:8px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
+          <input id="cb-p-in" type="password" placeholder="Пароль" style="width:100%;padding:8px;margin-bottom:12px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
+          <div style="display:flex;gap:8px;">
+            <button id="cb-l-go" style="flex:1;background:#f97316;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:700;cursor:pointer;">Войти</button>
+            <button id="cb-l-cl" style="background:#262c3a;color:#fff;border:none;padding:9px 12px;border-radius:6px;cursor:pointer;">✕</button>
+          </div>
+        </div>`;
+      document.body.appendChild(m);
+      document.getElementById('cb-l-cl').onclick = () => m.remove();
+      document.getElementById('cb-l-go').onclick = () => {
+        const l = document.getElementById('cb-l-in').value.trim();
+        const p = document.getElementById('cb-p-in').value;
+        if (l === 'KioMell' && p !== 'Miracolo49a') return showToast('Неверный пароль админа', 'err');
+        if (!l) return showToast('Введи логин', 'err');
+        localStorage.setItem('cb_user', l);
+        location.reload();
+      };
+    };
+
+    const admBtn = document.getElementById('cb-adm-btn');
+    if (admBtn) {
+      admBtn.onclick = () => {
+        const m = document.createElement('div');
+        m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:grid;place-items:center;';
+        const cb = localStorage.getItem('cb_admin_case_boost') || '1';
+        const ub = localStorage.getItem('cb_admin_up_boost') || '0';
+        m.innerHTML = `
+          <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:330px;color:#fff;">
+            <h3 style="margin:0 0 12px;">👑 Админ-панель (KioMell)</h3>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка кейсов (редкость):</div>
+            <select id="adm-cb" style="width:100%;padding:8px;margin-bottom:10px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
+              <option value="1" ${cb==='1'?'selected':''}>1x (обычная)</option>
+              <option value="5" ${cb==='5'?'selected':''}>5x (высокая)</option>
+              <option value="25" ${cb==='25'?'selected':''}>25x (жирная)</option>
+              <option value="100" ${cb==='100'?'selected':''}>100x (только топ дроп)</option>
+            </select>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка апгрейда:</div>
+            <select id="adm-ub" style="width:100%;padding:8px;margin-bottom:12px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
+              <option value="0" ${ub==='0'?'selected':''}>+0% (честно)</option>
+              <option value="25" ${ub==='25'?'selected':''}>+25% к шансу</option>
+              <option value="50" ${ub==='50'?'selected':''}>+50% к шансу</option>
+              <option value="100" ${ub==='100'?'selected':''}>100% победа</option>
+            </select>
+            <div style="display:flex;gap:8px;">
+              <button id="adm-bal" style="flex:1;background:#22c55e;color:#052e16;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">+10 000 ₽</button>
+              <button id="adm-save" style="flex:1;background:#f97316;color:#fff;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">Сохранить</button>
+            </div>
+          </div>`;
+        document.body.appendChild(m);
+        document.getElementById('adm-bal').onclick = () => { setBal(getBal() + 10000); showToast('+10 000 ₽ начислено'); };
+        document.getElementById('adm-save').onclick = () => {
+          localStorage.setItem('cb_admin_case_boost', document.getElementById('adm-cb').value);
+          localStorage.setItem('cb_admin_up_boost', document.getElementById('adm-ub').value);
+          m.remove();
+          showToast('Настройки подкрутки сохранены');
+        };
+      };
+    }
+  }
+
   window.CBSim = { getBal, setBal };
   function init() {
     renderBal();
     hookWallet();
     injectSoundBtn();
+    initAuthAndAdmin();
     initLiveDrops();
     renderProfileApp();
     initUpgradeApp();
