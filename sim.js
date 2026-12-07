@@ -300,7 +300,8 @@
       const dur = fast ? 0.6 : 4.4;
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const boxW = track.parentElement.clientWidth || 600;
-        const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
+        const winTile = track.children[winIdx];
+        const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + (Math.random() * 40 - 20);
         track.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
         track.style.transform = `translateX(-${offset}px)`;
       }));
