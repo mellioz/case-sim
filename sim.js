@@ -194,9 +194,10 @@
     const pm = priceEl ? (priceEl.innerText || '').match(/(\d+(?:[.,]\d+)?)\s*₽/) : null;
     const casePrice = pm ? parseFloat(pm[1].replace(',', '.')) : 199;
 
-    const host = document.querySelector('main, .content, .container, #app') || document.body;
+    const firstImg = document.querySelector('img[src*="/images/skin/"]');
+    const grid = firstImg ? (firstImg.closest('[class*="grid"], [class*="list"], [class*="items"]') || firstImg.parentElement.parentElement.parentElement) : null;
     const box = document.createElement('div');
-    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;';
+    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;';
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
         <b style="font-size:16px;text-transform:uppercase;">Открытие кейса</b>
@@ -214,7 +215,8 @@
         <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;">Продать</button>
       </div>
     `;
-    host.prepend(box);
+    if (grid && grid.parentElement) grid.parentElement.insertBefore(box, grid);
+    else document.body.prepend(box);
 
     let spinning = false;
     let lastDrop = null;
