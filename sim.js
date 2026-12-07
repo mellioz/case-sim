@@ -440,7 +440,7 @@
           .up-lbl.b { bottom:6px; left:50%; transform:translateX(-50%); color:#fff; }
           .up-lbl.l { left:6px; top:50%; transform:translateY(-50%); }
           .up-lbl.r { right:6px; top:50%; transform:translateY(-50%); }
-          .up-needle { position:absolute; inset:0; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
+          .up-needle { position:absolute; inset:0; pointer-events:none; z-index:4; transition:transform 6.5s cubic-bezier(0.05,0.9,0.1,1); }
           .up-needle::before { content:'➤'; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%) rotate(-90deg); color:#22c55e; font-size:22px; text-shadow:0 0 10px #22c55e; }
           .up-go { width:100%; background:linear-gradient(90deg,#f97316,#fb923c); color:#fff; border:none; padding:12px; border-radius:6px; font-weight:800; font-size:14px; cursor:pointer; text-transform:uppercase; }
           .up-go:disabled { opacity:0.5; cursor:not-allowed; }
@@ -563,7 +563,7 @@
         const targetDeg = win
           ? (Math.random() < 0.5 ? Math.random() * halfDeg : 360 - Math.random() * halfDeg)
           : (halfDeg + Math.random() * (360 - 2 * halfDeg));
-        const totalRot = 1440 + targetDeg;
+        const totalRot = 2520 + targetDeg;
         const needle = document.getElementById('up-needle');
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
 
@@ -583,7 +583,7 @@
           addBal = 0;
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
-        }, 3600);
+        }, 6600);
       };
       updateWheelAnim(halfDeg);
     }
