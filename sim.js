@@ -12,7 +12,45 @@
   }
   function playWin() { playSfx('win'); }
   function playLose() { playSfx('lose'); }
-  function playTick() { playSfx('tick'); }
+  function playTick() {
+    if (!soundOn) return;
+    try {
+      const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+      const a = new Audio((sub ? '../' : './') + 'sounds/tick.ogg');
+      a.volume = 0.2;
+      a.play().catch(() => {});
+      setTimeout(() => { try { a.pause(); } catch {} }, 80);
+    } catch {}
+  }
+
+  function startTickLoop(durSec, totalTicks) {
+    if (!soundOn) return;
+    const start = performance.now();
+    const durMs = durSec * 1000;
+    let lastTick = -1;
+    function step(now) {
+      const p = Math.min(1, (now - start) / durMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.floor(eased * totalTicks);
+      if (cur > lastTick && p < 0.98) {
+        lastTick = cur;
+        playTick();
+      }
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function pickWeighted(arr) {
+    const weights = arr.map((it) => 1 / Math.pow(Math.max(it.price || 50, 20), 1.15));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < arr.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return arr[i];
+    }
+    return arr[0];
+  }
 
   function showToast(msg, type = 'ok') {
     let box = document.getElementById('cb-toast');
@@ -299,11 +337,11 @@
     const track = document.getElementById('cb-track');
     const modal = document.getElementById('cb-drop-modal');
 
-    function fillTrack(winIdx) {
+    function fillTrack(winIdx, forcedWin) {
       track.innerHTML = '';
       let winItem = null;
       for (let i = 0; i < 46; i++) {
-        const it = items[Math.floor(Math.random() * items.length)];
+        const it = (i === winIdx && forcedWin) ? forcedWin : items[Math.floor(Math.random() * items.length)];
         if (i === winIdx) winItem = it;
         const tile = document.createElement('div');
         tile.style.cssText = 'flex:0 0 140px;height:132px;margin:0 5px;background:#1a1e28;border-radius:6px;border-bottom:3px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
@@ -325,15 +363,16 @@
       track.style.transition = 'none';
       track.style.transform = 'translateX(0)';
 
-      playTick();
       const winIdx = 36;
-      const mainWin = fillTrack(winIdx);
+      const mainWin = pickWeighted(items);
+      fillTrack(winIdx, mainWin);
       const drops = [mainWin];
       for (let k = 1; k < openCount; k++) {
-        drops.push(items[Math.floor(Math.random() * items.length)]);
+        drops.push(pickWeighted(items));
       }
 
       const dur = fast ? 0.6 : 4.4;
+      startTickLoop(dur, fast ? 8 : 34);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const boxW = track.parentElement.clientWidth || 600;
         const winTile = track.children[winIdx];
@@ -701,6 +740,7 @@
         const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
         needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
+        startTickLoop(anim.dur, fastMode ? 10 : 38);
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
 
         setTimeout(() => {
