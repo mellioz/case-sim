@@ -33,20 +33,46 @@
     } catch {}
   }
 
-  function startTickLoop(durSec, totalTicks) {
+  function syncTickTrack(el, stepPx, durSec) {
     if (!soundOn) return;
-    const start = performance.now();
-    const durMs = durSec * 1000;
-    let lastTick = -1;
+    const endAt = performance.now() + durSec * 1000;
+    let lastIdx = -1;
     function step(now) {
-      const p = Math.min(1, (now - start) / durMs);
-      const eased = 1 - Math.pow(1 - p, 3);
-      const cur = Math.floor(eased * totalTicks);
-      if (cur > lastTick && p < 0.98) {
-        lastTick = cur;
-        playTick();
-      }
-      if (p < 1) requestAnimationFrame(step);
+      try {
+        const m = new DOMMatrix(getComputedStyle(el).transform);
+        const idx = Math.floor(Math.abs(m.m41) / stepPx);
+        if (idx > lastIdx) {
+          lastIdx = idx;
+          playTick();
+        }
+      } catch {}
+      if (now < endAt) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function syncTickWheel(el, degStep, durSec) {
+    if (!soundOn) return;
+    const endAt = performance.now() + durSec * 1000;
+    let prevAng = 0;
+    let totalAng = 0;
+    let lastStep = 0;
+    function step(now) {
+      try {
+        const m = new DOMMatrix(getComputedStyle(el).transform);
+        let ang = Math.atan2(m.b, m.a) * (180 / Math.PI);
+        if (ang < 0) ang += 360;
+        let diff = ang - prevAng;
+        if (diff < -180) diff += 360;
+        if (diff > 0) totalAng += diff;
+        prevAng = ang;
+        const cur = Math.floor(totalAng / degStep);
+        if (cur > lastStep) {
+          lastStep = cur;
+          playTick();
+        }
+      } catch {}
+      if (now < endAt) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
   }
@@ -382,7 +408,7 @@
       }
 
       const dur = fast ? 0.6 : 4.4;
-      startTickLoop(dur, fast ? 8 : 34);
+      syncTickTrack(track, 140, dur);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const boxW = track.parentElement.clientWidth || 600;
         const winTile = track.children[winIdx];
@@ -750,7 +776,7 @@
         const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
         needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
-        startTickLoop(anim.dur, fastMode ? 10 : 38);
+        syncTickWheel(needle, 60, anim.dur);
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
 
         setTimeout(() => {
