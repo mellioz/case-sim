@@ -314,6 +314,11 @@
         drops.forEach((d) => { if (!st.best || d.price > st.best.price) st.best = d; });
         localStorage.setItem('cb_sim_stats', JSON.stringify(st));
 
+        // Save drops immediately so refreshing the page never loses them
+        const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+        inv.unshift(...drops);
+        localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
+
         const dg = document.getElementById('cb-drops-grid');
         dg.innerHTML = drops.map((d) => `
           <div style="width:120px;background:#12151c;border:1px solid #262c3a;border-radius:6px;padding:8px;">
@@ -331,11 +336,6 @@
     btnFast.onclick = () => runSpin(true);
 
     document.getElementById('cb-d-keep').onclick = () => {
-      if (lastDrops.length) {
-        const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
-        inv.unshift(...lastDrops);
-        localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
-      }
       lastDrops = [];
       modal.style.display = 'none';
       rBox.style.display = 'none';
@@ -344,6 +344,9 @@
 
     document.getElementById('cb-d-sell').onclick = () => {
       if (lastDrops.length) {
+        const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+        inv.splice(0, lastDrops.length);
+        localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
         setBal(getBal() + lastDrops.reduce((s, d) => s + d.price, 0));
       }
       lastDrops = [];
