@@ -194,7 +194,7 @@
         d.className = 'cb-p-item';
         d.innerHTML = `
           <div style="color:#f97316;font-weight:700;font-size:13px;">${it.price} ₽</div>
-          <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:110px;height:80px;object-fit:contain;" /></div>
+          <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:145px;height:105px;object-fit:contain;" /></div>
           <div style="font-size:12px;font-weight:600;">${it.name}</div>
           <div class="cb-p-acts">
             <button class="cb-p-act" data-sell="${idx}">Продать</button>
@@ -256,7 +256,7 @@
       <div id="cb-case-hero" style="margin:6px auto 16px;">
         ${meta.img ? `<img src="${meta.img}" style="width:230px;height:190px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(249,115,22,0.28));" />` : ''}
       </div>
-      <div id="cb-roulette-box" style="display:none;position:relative;overflow:hidden;height:136px;background:#12151c;border:1px solid #262c3a;border-radius:8px;margin-bottom:16px;">
+      <div id="cb-roulette-box" style="display:none;position:relative;overflow:hidden;height:152px;background:#12151c;border:1px solid #262c3a;border-radius:8px;margin-bottom:16px;">
         <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f97316;z-index:10;transform:translateX(-50%);"></div>
         <div id="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>
       </div>
@@ -317,8 +317,8 @@
         const it = items[Math.floor(Math.random() * items.length)];
         if (i === winIdx) winItem = it;
         const tile = document.createElement('div');
-        tile.style.cssText = 'flex:0 0 130px;height:116px;margin:0 5px;background:#1a1e28;border-radius:6px;border-bottom:3px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
-        tile.innerHTML = `<img src="${it.img}" style="width:84px;height:60px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
+        tile.style.cssText = 'flex:0 0 140px;height:132px;margin:0 5px;background:#1a1e28;border-radius:6px;border-bottom:3px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
+        tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
         track.appendChild(tile);
       }
       return winItem;
@@ -367,8 +367,8 @@
 
         const dg = document.getElementById('cb-drops-grid');
         dg.innerHTML = drops.map((d) => `
-          <div style="width:120px;background:#12151c;border:1px solid #262c3a;border-radius:6px;padding:8px;">
-            <img src="${d.img}" style="width:90px;height:66px;object-fit:contain;" />
+          <div style="width:148px;background:#12151c;border:1px solid #262c3a;border-radius:6px;padding:8px;">
+            <img src="${d.img}" style="width:124px;height:90px;object-fit:contain;" />
             <div style="font-size:11px;font-weight:700;margin-top:4px;">${d.name}</div>
             <div style="color:#f97316;font-weight:700;font-size:12px;">${d.price} ₽</div>
           </div>`).join('');
@@ -515,7 +515,7 @@
           <div class="up-slot">
             <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItems.length ? (myItems.length === 1 ? myItems[0].name : `Выбрано ${myItems.length} шт. (можно ещё ${6 - myItems.length})`) : 'Выберите до 6 предметов на апгрейд'}</div>
             <div style="text-align:center;margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
-              ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:150px;height:105px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:62px;height:46px;object-fit:contain;" />`).join(''))}
+              ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:190px;height:135px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:74px;height:54px;object-fit:contain;" />`).join(''))}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
               <b>${myItems.length === 1 ? myItems[0].name.split('|')[0] : (myItems.length > 1 ? `${myItems.length} предм.` : '—')}</b>
@@ -538,7 +538,7 @@
           </div>
           <div class="up-slot">
             <div style="font-size:12px;color:#94a3b8;text-align:center;">${selTarget ? selTarget.name : 'Выберите оружие, которое хотите получить'}</div>
-            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:150px;height:105px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
+            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:190px;height:135px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #3b82f6;padding-top:8px;">
               <b>${selTarget ? selTarget.name.split('|')[0] : '—'}</b>
               <b style="color:#f97316;">${selTarget ? selTarget.price.toFixed(2) : 0} ₽</b>
@@ -643,7 +643,7 @@
       inv.forEach((it, idx) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selMyIdxs.has(idx) ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:108px;height:76px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => {
           if (spinning) return;
           if (selMyIdxs.has(idx)) selMyIdxs.delete(idx);
@@ -677,7 +677,7 @@
       availTargets.forEach((it) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:108px;height:76px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => { if (!spinning) { selTarget = it; render(); } };
         tgGrid.appendChild(d);
       });
@@ -754,7 +754,7 @@
       const el = document.createElement('div');
       el.className = 'cb-ld-card';
       el.style.background = bg;
-      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:68px;height:44px;object-fit:contain;" /></div>`;
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:104px;height:72px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;" /></div>`;
       box.prepend(el);
       while (box.children.length > 17) box.lastElementChild.remove();
     }
@@ -809,7 +809,7 @@
         const active = selected.has(idx);
         const d = document.createElement('div');
         d.style.cssText = `background:#12151c;border:1px solid ${active ? '#f97316' : '#262c3a'};border-radius:6px;padding:8px;text-align:center;cursor:pointer;`;
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:90px;height:64px;object-fit:contain;" /><div style="font-size:11px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:118px;height:84px;object-fit:contain;" /><div style="font-size:11px;">${it.name}</div>`;
         d.onclick = () => {
           if (selected.has(idx)) selected.delete(idx);
           else if (selected.size < 10) selected.add(idx);
