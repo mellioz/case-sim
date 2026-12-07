@@ -196,24 +196,25 @@
 
     const firstImg = document.querySelector('img[src*="/images/skin/"]');
     const contentTitle = Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find((el) => el.textContent.trim() === 'СОДЕРЖИМОЕ КЕЙСА');
-    const anchor = contentTitle || (firstImg ? firstImg.closest('section, div[class]') : null);
+    const titleParent = contentTitle ? contentTitle.closest('section, div[class]') : null;
+    const anchor = titleParent || (firstImg ? firstImg.parentElement.parentElement.parentElement : null);
     const box = document.createElement('div');
-    box.style.cssText = 'width:100%;max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;text-align:center;box-sizing:border-box;';
+    box.style.cssText = 'grid-column:1 / -1;width:100%;max-width:980px;margin:0 auto 24px;color:#fff;position:relative;z-index:20;text-align:center;box-sizing:border-box;padding:0 12px;';
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
-        <b style="font-size:16px;text-transform:uppercase;">Открытие кейса</b>
-        <button id="cb-spin-go" style="background:#f97316;color:#fff;border:none;padding:10px 22px;border-radius:6px;font-weight:700;cursor:pointer;white-space:nowrap;">ОТКРЫТЬ ЗА ${casePrice} ₽</button>
-      </div>
-      <div style="position:relative;overflow:hidden;height:140px;background:#12151c;border:1px solid #262c3a;border-radius:8px;">
+      <div style="position:relative;overflow:hidden;height:136px;background:#12151c;border:1px solid #262c3a;border-radius:8px;margin-bottom:16px;">
         <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f97316;z-index:10;transform:translateX(-50%);"></div>
         <div id="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>
       </div>
-      <div id="cb-drop-modal" style="display:none;margin-top:14px;background:#12151c;border:1px solid #f97316;border-radius:8px;padding:14px;text-align:center;">
+      <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;">
+        <button id="cb-spin-go" style="background:#1a1e28;color:#fff;border:1px solid #f97316;padding:12px 26px;border-radius:4px;font-weight:700;font-size:13px;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${casePrice} ₽</button>
+        <button id="cb-spin-fast" style="background:#1a1e28;color:#fff;border:1px solid #f97316;padding:12px 26px;border-radius:4px;font-weight:700;font-size:13px;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase;">⚡ БЫСТРО ЗА ${casePrice} ₽</button>
+      </div>
+      <div id="cb-drop-modal" style="display:none;margin:16px auto 0;max-width:360px;background:#1a1e28;border:1px solid #f97316;border-radius:8px;padding:16px;text-align:center;">
         <img id="cb-d-img" style="width:120px;height:90px;object-fit:contain;" />
         <div id="cb-d-name" style="font-weight:700;margin-top:6px;"></div>
-        <div id="cb-d-price" style="color:#f97316;font-weight:700;margin:4px 0 10px;"></div>
-        <button id="cb-d-keep" style="background:#22c55e;color:#052e16;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;margin-right:8px;">В инвентарь</button>
-        <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;">Продать</button>
+        <div id="cb-d-price" style="color:#f97316;font-weight:700;margin:4px 0 12px;"></div>
+        <button id="cb-d-keep" style="background:#22c55e;color:#052e16;border:none;padding:8px 16px;border-radius:4px;font-weight:700;cursor:pointer;margin-right:8px;">В инвентарь</button>
+        <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:4px;font-weight:700;cursor:pointer;">Продать</button>
       </div>
     `;
     if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor);
@@ -240,7 +241,7 @@
 
     fillTrack(-1);
 
-    document.getElementById('cb-spin-go').onclick = () => {
+    function runSpin(fast) {
       if (spinning) return;
       if (getBal() < casePrice) return alert('Недостаточно средств! Нажми на кошелёк в шапке.');
       setBal(getBal() - casePrice);
@@ -254,8 +255,9 @@
 
       const boxW = track.parentElement.clientWidth;
       const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
+      const dur = fast ? 0.6 : 4.4;
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        track.style.transition = 'transform 4.4s cubic-bezier(0.08, 0.85, 0.12, 1)';
+        track.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
         track.style.transform = `translateX(-${offset}px)`;
       }));
 
@@ -271,8 +273,11 @@
         document.getElementById('cb-d-name').textContent = winItem.name;
         document.getElementById('cb-d-price').textContent = winItem.price + ' ₽';
         modal.style.display = 'block';
-      }, 4500);
-    };
+      }, (dur * 1000) + 100);
+    }
+
+    document.getElementById('cb-spin-go').onclick = () => runSpin(false);
+    document.getElementById('cb-spin-fast').onclick = () => runSpin(true);
 
     document.getElementById('cb-d-keep').onclick = () => {
       if (lastDrop) {
