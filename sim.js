@@ -1,29 +1,17 @@
 (function () {
   let soundOn = localStorage.getItem('cb_sound') !== '0';
-  let audioCtx = null;
-  function getCtx() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    return audioCtx;
-  }
-  function playTone(freq, dur = 0.06, type = 'triangle', vol = 0.08) {
+  function playSfx(name) {
     if (!soundOn) return;
     try {
-      const ctx = getCtx();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(vol, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + dur);
+      const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+      const a = new Audio((sub ? '../' : './') + 'sounds/' + name + '.ogg');
+      a.volume = 0.45;
+      a.play().catch(() => {});
     } catch {}
   }
-  function playWin() { playTone(523, 0.12, 'sine', 0.1); setTimeout(() => playTone(659, 0.12, 'sine', 0.1), 90); setTimeout(() => playTone(784, 0.25, 'sine', 0.12), 180); }
-  function playLose() { playTone(220, 0.2, 'sawtooth', 0.06); setTimeout(() => playTone(165, 0.3, 'sawtooth', 0.06), 140); }
+  function playWin() { playSfx('win'); }
+  function playLose() { playSfx('lose'); }
+  function playTick() { playSfx('tick'); }
 
   function showToast(msg, type = 'ok') {
     let box = document.getElementById('cb-toast');
@@ -194,7 +182,7 @@
         d.className = 'cb-p-item';
         d.innerHTML = `
           <div style="color:#f97316;font-weight:700;font-size:13px;">${it.price} ₽</div>
-          <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:145px;height:105px;object-fit:contain;" /></div>
+          <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:175px;height:120px;object-fit:contain;" /></div>
           <div style="font-size:12px;font-weight:600;">${it.name}</div>
           <div class="cb-p-acts">
             <button class="cb-p-act" data-sell="${idx}">Продать</button>
@@ -336,6 +324,7 @@
       track.style.transition = 'none';
       track.style.transform = 'translateX(0)';
 
+      playTick();
       const winIdx = 36;
       const mainWin = fillTrack(winIdx);
       const drops = [mainWin];
@@ -515,7 +504,7 @@
           <div class="up-slot">
             <div style="font-size:12px;color:#cbd5e1;text-align:center;">${myItems.length ? (myItems.length < 6 ? `Можно добавить еще ${6 - myItems.length} предметов` : 'Максимум 6 предметов') : 'Выберите до 6 предметов на апгрейд'}</div>
             <div style="text-align:center;margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
-              ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:190px;height:135px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:74px;height:54px;object-fit:contain;" />`).join(''))}
+              ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:260px;height:175px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:92px;height:66px;object-fit:contain;" />`).join(''))}
             </div>
             <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #a855f7;padding-bottom:8px;">
               <div>
@@ -541,7 +530,7 @@
           </div>
           <div class="up-slot">
             <div style="font-size:12px;color:#cbd5e1;text-align:center;">Оружие, которое хотите получить</div>
-            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:190px;height:135px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
+            <div style="text-align:center;margin:10px 0;">${selTarget ? `<img src="${fixImg(selTarget.img)}" style="width:260px;height:175px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;transform:scaleX(-1);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
             <div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #3b82f6;padding-bottom:8px;">
               <div>
                 <div style="font-size:12px;color:#94a3b8;">${selTarget ? selTarget.name.split('|')[0].trim() : '—'}</div>
@@ -649,7 +638,7 @@
       inv.forEach((it, idx) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selMyIdxs.has(idx) ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:108px;height:76px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => {
           if (spinning) return;
           if (selMyIdxs.has(idx)) selMyIdxs.delete(idx);
@@ -683,7 +672,7 @@
       availTargets.forEach((it) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:108px;height:76px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => { if (!spinning) { selTarget = it; render(); } };
         tgGrid.appendChild(d);
       });
@@ -760,7 +749,7 @@
       const el = document.createElement('div');
       el.className = 'cb-ld-card';
       el.style.background = bg;
-      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:104px;height:72px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;" /></div>`;
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:122px;height:84px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:96px;height:66px;object-fit:contain;" /></div>`;
       box.prepend(el);
       while (box.children.length > 17) box.lastElementChild.remove();
     }
