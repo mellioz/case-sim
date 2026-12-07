@@ -440,7 +440,7 @@
     ];
 
     window.CBSimTargets = TARGETS;
-    let selMyIdx = null;
+    let selMyIdxs = new Set();
     let selTarget = null;
     let addBal = 0;
     let spinning = false;
@@ -466,11 +466,12 @@
 
     function render() {
       const inv = getInv();
-      const myItem = selMyIdx !== null ? inv[selMyIdx] : null;
-      const needFor75 = selTarget ? Math.max(0, Math.ceil((selTarget.price * 75) / 90 - (myItem ? myItem.price : 0))) : Math.floor(getBal());
+      const myItems = [...selMyIdxs].filter((i) => inv[i]).map((i) => inv[i]);
+      const myItemsSum = myItems.reduce((s, it) => s + it.price, 0);
+      const needFor75 = selTarget ? Math.max(0, Math.ceil((selTarget.price * 75) / 90 - myItemsSum)) : Math.floor(getBal());
       const maxAdd = Math.min(Math.floor(getBal()), needFor75);
       if (addBal > maxAdd) addBal = maxAdd;
-      const myTotal = (myItem ? myItem.price : 0) + addBal;
+      const myTotal = myItemsSum + addBal;
       const chance = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
       const halfDeg = chance * 1.8;
       const wheelBg = `conic-gradient(from 180deg, #ef4444 0deg, #f97316 ${Math.min(halfDeg, 55)}deg, #eab308 ${Math.min(halfDeg, 100)}deg, #22c55e ${halfDeg}deg, #1e2330 ${halfDeg}deg ${360 - halfDeg}deg, #22c55e ${360 - halfDeg}deg, #eab308 ${Math.max(360 - halfDeg, 260)}deg, #f97316 ${Math.max(360 - halfDeg, 305)}deg, #ef4444 360deg)`;
@@ -512,10 +513,12 @@
         </div>
         <div class="up-top">
           <div class="up-slot">
-            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItem ? myItem.name : 'Выберите предмет на апгрейд'}</div>
-            <div style="text-align:center;margin:10px 0;">${myItem ? `<img src="${fixImg(myItem.img)}" style="width:150px;height:105px;object-fit:contain;" />` : `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`}</div>
+            <div style="font-size:12px;color:#94a3b8;text-align:center;">${myItems.length ? (myItems.length === 1 ? myItems[0].name : `Выбрано ${myItems.length} шт. (можно ещё ${6 - myItems.length})`) : 'Выберите до 6 предметов на апгрейд'}</div>
+            <div style="text-align:center;margin:10px 0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">
+              ${myItems.length === 0 ? `<svg width="140" height="80" viewBox="0 0 140 60" style="opacity:0.18;filter:drop-shadow(0 2px 6px #000);"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>` : (myItems.length === 1 ? `<img src="${fixImg(myItems[0].img)}" style="width:150px;height:105px;object-fit:contain;" />` : myItems.map((it) => `<img src="${fixImg(it.img)}" style="width:62px;height:46px;object-fit:contain;" />`).join(''))}
+            </div>
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:2px solid #a855f7;padding-top:8px;">
-              <b>${myItem ? myItem.name.split('|')[0] : '—'}</b>
+              <b>${myItems.length === 1 ? myItems[0].name.split('|')[0] : (myItems.length > 1 ? `${myItems.length} предм.` : '—')}</b>
               <b id="up-my-total" style="color:#f97316;">${myTotal.toFixed(2)} ₽</b>
             </div>
           </div>
@@ -590,7 +593,7 @@
       if (sl) {
         sl.oninput = (e) => {
           addBal = Number(e.target.value);
-          const tot = (myItem ? myItem.price : 0) + addBal;
+          const tot = myItemsSum + addBal;
           const ch = tot > 0 && selTarget ? Math.min(85, Math.max(1, (tot / selTarget.price) * 90)) : 0;
           document.getElementById('up-bal-val').textContent = addBal + ' ₽';
           document.getElementById('up-my-total').textContent = tot.toFixed(2) + ' ₽';
@@ -639,15 +642,16 @@
       if (!inv.length) myGrid.innerHTML = '<div style="color:#64748b;font-size:12px;">Нет предметов</div>';
       inv.forEach((it, idx) => {
         const d = document.createElement('div');
-        d.className = 'up-card' + (selMyIdx === idx ? ' sel' : '');
+        d.className = 'up-card' + (selMyIdxs.has(idx) ? ' sel' : '');
         d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:80px;height:55px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => {
           if (spinning) return;
-          selMyIdx = selMyIdx === idx ? null : idx;
-          if (selMyIdx !== null) {
-            const newTotal = inv[selMyIdx].price + addBal;
-            const better = TARGETS.filter((t) => t.price > newTotal * 1.15);
-            if (better.length) selTarget = better[0];
+          if (selMyIdxs.has(idx)) selMyIdxs.delete(idx);
+          else if (selMyIdxs.size < 6) selMyIdxs.add(idx);
+          const newSum = [...selMyIdxs].reduce((s, i) => s + (inv[i] ? inv[i].price : 0), 0) + addBal;
+          if (selMyIdxs.size > 0) {
+            const better = TARGETS.filter((t) => t.price > newSum * 1.15);
+            if (better.length && (!selTarget || selTarget.price <= newSum)) selTarget = better[0];
           }
           render();
         };
@@ -705,8 +709,7 @@
 
         setTimeout(() => {
           spinning = false;
-          const arr = getInv();
-          if (selMyIdx !== null) arr.splice(selMyIdx, 1);
+          const arr = getInv().filter((_, idx) => !selMyIdxs.has(idx));
           if (win) arr.unshift({ ...selTarget });
           localStorage.setItem('cb_sim_inv', JSON.stringify(arr));
 
@@ -715,7 +718,7 @@
           if (win && (!st.best || selTarget.price > st.best.price)) st.best = { ...selTarget };
           localStorage.setItem('cb_sim_stats', JSON.stringify(st));
 
-          selMyIdx = null;
+          selMyIdxs.clear();
           selTarget = null;
           addBal = 0;
           if (win) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(selTarget); }
