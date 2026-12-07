@@ -745,18 +745,18 @@
       { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
       { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
     ];
-    box.innerHTML = '';
+    box.innerHTML = `<style>.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
     function pushDrop(it) {
       const parts = (it.name || 'Скин').split('|');
       const w = parts[0].trim();
       const s = (parts[1] || '').trim();
       const bg = it.bg || (it.price >= 5000 ? 'linear-gradient(135deg,#713f12,#271808)' : (it.price >= 1500 ? 'linear-gradient(135deg,#7f1d1d,#2a1015)' : (it.price >= 500 ? 'linear-gradient(135deg,#581c87,#1e1033)' : 'linear-gradient(135deg,#1e3a8a,#0f172a)')));
       const el = document.createElement('div');
-      el.title = `${it.name} — ${it.price} ₽`;
-      el.style.cssText = `position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;background:${bg};text-align:center;cursor:pointer;`;
-      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div>`;
+      el.className = 'cb-ld-card';
+      el.style.background = bg;
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:86px;height:58px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:68px;height:44px;object-fit:contain;" /></div>`;
       box.prepend(el);
-      while (box.children.length > 16) box.lastElementChild.remove();
+      while (box.children.length > 17) box.lastElementChild.remove();
     }
     window.pushLiveDrop = pushDrop;
     for (let i = 0; i < 14; i++) pushDrop(pool[Math.floor(Math.random() * pool.length)]);
