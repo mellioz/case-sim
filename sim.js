@@ -441,7 +441,7 @@
 
     window.CBSimTargets = TARGETS;
     let selMyIdx = null;
-    let selTarget = TARGETS[4];
+    let selTarget = null;
     let addBal = 0;
     let spinning = false;
     let fastMode = localStorage.getItem('cb_up_fast') === '1';
@@ -716,6 +716,7 @@
           localStorage.setItem('cb_sim_stats', JSON.stringify(st));
 
           selMyIdx = null;
+          selTarget = null;
           addBal = 0;
           if (win) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(selTarget); }
           else playLose();
