@@ -182,10 +182,10 @@
     const items = [];
     document.querySelectorAll('img[src*="/images/skin/"]').forEach((img) => {
       const card = img.closest('div, a, li') || img.parentElement;
-      const text = (card ? card.innerText : '').trim();
-      const priceM = text.match(/(\d+(?:[.,]\d+)?)\s*₽/);
-      const price = priceM ? parseFloat(priceM[1].replace(',', '.')) : Math.floor(50 + Math.random() * 900);
-      const name = text.replace(/\d+(?:[.,]\d+)?\s*₽/g, '').trim().split('\n')[0] || 'Скин CS2';
+      const text = (card ? card.innerText : '').replace(/\u00A0/g, ' ').trim();
+      const priceM = text.match(/(\d[\d\s]*(?:[.,]\d+)?)/);
+      const price = priceM ? parseFloat(priceM[1].replace(/\s+/g, '').replace(',', '.')) : 100;
+      const name = (img.alt || '').trim() || text.split('\n').slice(1).join(' ').trim() || 'Скин CS2';
       items.push({ name, price, img: img.getAttribute('src') });
     });
     if (!items.length) return;
@@ -297,10 +297,10 @@
         drops.push(items[Math.floor(Math.random() * items.length)]);
       }
 
-      const boxW = track.parentElement.clientWidth;
-      const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
       const dur = fast ? 0.6 : 4.4;
       requestAnimationFrame(() => requestAnimationFrame(() => {
+        const boxW = track.parentElement.clientWidth || 600;
+        const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
         track.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
         track.style.transform = `translateX(-${offset}px)`;
       }));
