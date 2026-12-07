@@ -407,7 +407,10 @@
       if (addBal > maxAdd) addBal = maxAdd;
       const myTotal = (myItem ? myItem.price : 0) + addBal;
       const chance = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
-      const deg = (chance / 100) * 360;
+      const halfDeg = chance * 1.8;
+      const wheelBg = `conic-gradient(from 180deg, #ef4444 0deg, #f97316 ${Math.min(halfDeg, 55)}deg, #eab308 ${Math.min(halfDeg, 100)}deg, #22c55e ${halfDeg}deg, #1e2330 ${halfDeg}deg ${360 - halfDeg}deg, #22c55e ${360 - halfDeg}deg, #eab308 ${Math.max(360 - halfDeg, 260)}deg, #f97316 ${Math.max(360 - halfDeg, 305)}deg, #ef4444 360deg)`;
+      const chanceLabel = chance >= 70 ? 'очень высокий шанс' : (chance >= 45 ? 'высокий шанс' : (chance >= 20 ? 'неплохой шанс' : (chance > 0 ? 'низкий шанс' : 'выбери скин')));
+      const chanceColor = chance >= 45 ? '#84cc16' : (chance >= 20 ? '#eab308' : '#ef4444');
 
       app.innerHTML = `
         <style>
@@ -415,15 +418,15 @@
           @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
-          .up-wheel { width:210px; height:210px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(#22c55e 0deg ${deg}deg, #dc2626 ${deg}deg 360deg); box-shadow:0 0 30px rgba(34,197,94,0.18); padding:4px; }
-          .up-wheel-in { width:196px; height:196px; border-radius:50%; background:linear-gradient(0deg, rgba(249,115,22,0.45) 0%, rgba(234,179,8,0.2) ${chance}%, #14171f ${chance + 8}%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:4px solid #14171f; position:relative; }
+          .up-wheel { width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:${wheelBg}; box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:2px dashed #334155; }
+          .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; }
           .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
-          .up-lbl.t { top:-18px; left:50%; transform:translateX(-50%); color:#22c55e; }
-          .up-lbl.b { bottom:-18px; left:50%; transform:translateX(-50%); color:#ef4444; }
-          .up-lbl.l { left:-30px; top:50%; transform:translateY(-50%); }
-          .up-lbl.r { right:-30px; top:50%; transform:translateY(-50%); }
-          .up-needle { position:absolute; inset:-8px; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
-          .up-needle::before { content:'▼'; position:absolute; top:-2px; left:50%; transform:translateX(-50%); color:#f97316; font-size:20px; text-shadow:0 0 10px #f97316; }
+          .up-lbl.t { top:6px; left:50%; transform:translateX(-50%); }
+          .up-lbl.b { bottom:6px; left:50%; transform:translateX(-50%); color:#fff; }
+          .up-lbl.l { left:6px; top:50%; transform:translateY(-50%); }
+          .up-lbl.r { right:6px; top:50%; transform:translateY(-50%); }
+          .up-needle { position:absolute; inset:0; pointer-events:none; z-index:4; transition:transform 3.5s cubic-bezier(0.08,0.85,0.12,1); }
+          .up-needle::before { content:'➤'; position:absolute; bottom:-6px; left:50%; transform:translateX(-50%) rotate(-90deg); color:#22c55e; font-size:22px; text-shadow:0 0 10px #22c55e; }
           .up-go { width:100%; background:linear-gradient(90deg,#f97316,#fb923c); color:#fff; border:none; padding:12px; border-radius:6px; font-weight:800; font-size:14px; cursor:pointer; text-transform:uppercase; }
           .up-go:disabled { opacity:0.5; cursor:not-allowed; }
           .up-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
@@ -454,8 +457,8 @@
               <span class="up-lbl r">50%</span>
               <div id="up-needle" class="up-needle"></div>
               <div class="up-wheel-in">
-                <div style="font-size:30px;font-weight:800;color:#eab308;">${chance.toFixed(2)}%</div>
-                <div style="font-size:11px;color:#cbd5e1;" id="up-msg">${chance >= 50 ? 'высокий шанс' : (chance > 0 ? 'риск' : 'выбери скин')}</div>
+                <div style="font-size:30px;font-weight:800;color:${chanceColor};">${chance.toFixed(2)}%</div>
+                <div style="font-size:11px;color:#cbd5e1;" id="up-msg">${chanceLabel}</div>
               </div>
             </div>
             <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
@@ -542,7 +545,9 @@
 
         const roll = Math.random() * 100;
         const win = roll <= chance;
-        const targetDeg = win ? (Math.random() * deg) : (deg + Math.random() * (360 - deg));
+        const targetDeg = win
+          ? (Math.random() < 0.5 ? Math.random() * halfDeg : 360 - Math.random() * halfDeg)
+          : (halfDeg + Math.random() * (360 - 2 * halfDeg));
         const totalRot = 1440 + targetDeg;
         const needle = document.getElementById('up-needle');
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
