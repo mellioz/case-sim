@@ -1,4 +1,30 @@
 (function () {
+  let soundOn = localStorage.getItem('cb_sound') !== '0';
+  let audioCtx = null;
+  function getCtx() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, dur = 0.06, type = 'triangle', vol = 0.08) {
+    if (!soundOn) return;
+    try {
+      const ctx = getCtx();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(vol, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + dur);
+    } catch {}
+  }
+  function playWin() { playTone(523, 0.12, 'sine', 0.1); setTimeout(() => playTone(659, 0.12, 'sine', 0.1), 90); setTimeout(() => playTone(784, 0.25, 'sine', 0.12), 180); }
+  function playLose() { playTone(220, 0.2, 'sawtooth', 0.06); setTimeout(() => playTone(165, 0.3, 'sawtooth', 0.06), 140); }
+
   function showToast(msg, type = 'ok') {
     let box = document.getElementById('cb-toast');
     if (!box) {
@@ -413,11 +439,14 @@
       { name: 'StatTrak™ M4A4 | Вой', price: 680000, img: './_external/cdn6.gamecontent.io/images/skin/1855/middle-5c793d91afa1f.png' }
     ];
 
+    window.CBSimTargets = TARGETS;
     let selMyIdx = null;
     let selTarget = TARGETS[4];
     let addBal = 0;
     let spinning = false;
     let fastMode = localStorage.getItem('cb_up_fast') === '1';
+    let tgSearch = '';
+    let tgSortAsc = true;
 
     function getInv() { return JSON.parse(localStorage.getItem('cb_sim_inv') || '[]'); }
 
@@ -536,7 +565,13 @@
             <div class="up-grid" id="up-my-grid"></div>
           </div>
           <div class="up-box">
-            <div style="font-size:13px;font-weight:700;">Выберите предмет</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:13px;font-weight:700;">Выберите предмет</span>
+              <div style="display:flex;gap:6px;">
+                <button id="up-sort-btn" class="up-mbtn" style="padding:4px 8px;">Цена ${tgSortAsc ? '↑' : '↓'}</button>
+                <input id="up-tg-search" value="${tgSearch}" placeholder="Поиск..." style="width:110px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:4px 8px;font-size:12px;" />
+              </div>
+            </div>
             <div class="up-grid" id="up-tg-grid"></div>
           </div>
         </div>
@@ -619,10 +654,21 @@
       });
 
       const tgGrid = document.getElementById('up-tg-grid');
-      const availTargets = myTotal > 0 ? TARGETS.filter((t) => t.price > myTotal) : TARGETS;
+      let availTargets = myTotal > 0 ? TARGETS.filter((t) => t.price > myTotal) : [...TARGETS];
       if (myTotal > 0 && selTarget && selTarget.price <= myTotal && availTargets.length) {
         selTarget = availTargets[0];
       }
+      if (tgSearch.trim()) {
+        const q = tgSearch.trim().toLowerCase();
+        availTargets = availTargets.filter((t) => t.name.toLowerCase().includes(q));
+      }
+      availTargets.sort((a, b) => tgSortAsc ? a.price - b.price : b.price - a.price);
+
+      const sortBtn = document.getElementById('up-sort-btn');
+      if (sortBtn) sortBtn.onclick = () => { tgSortAsc = !tgSortAsc; render(); };
+      const searchIn = document.getElementById('up-tg-search');
+      if (searchIn) searchIn.oninput = (e) => { tgSearch = e.target.value; render(); };
+
       availTargets.forEach((it) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
@@ -670,6 +716,8 @@
 
           selMyIdx = null;
           addBal = 0;
+          if (win) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(selTarget); }
+          else playLose();
           showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
         }, (anim.dur * 1000) + 150);
@@ -680,12 +728,133 @@
     render();
   }
 
+  function initLiveDrops() {
+    const box = document.getElementById('live-drops');
+    if (!box) return;
+    const pool = [
+      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
+      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
+      { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
+      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' },
+      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
+      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' }
+    ];
+    box.innerHTML = '';
+    function pushDrop(it) {
+      const el = document.createElement('div');
+      el.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px;border-bottom:1px solid #262c3a;background:#161a24;';
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:48px;height:36px;object-fit:contain;flex-shrink:0;" /><div style="min-width:0;"><div style="font-size:11px;font-weight:600;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div><div style="font-size:11px;font-weight:700;color:#f97316;">${it.price} ₽</div></div>`;
+      box.prepend(el);
+      while (box.children.length > 10) box.lastElementChild.remove();
+    }
+    window.pushLiveDrop = pushDrop;
+    for (let i = 0; i < 8; i++) pushDrop(pool[Math.floor(Math.random() * pool.length)]);
+    setInterval(() => pushDrop(pool[Math.floor(Math.random() * pool.length)]), 4500);
+  }
+
+  function initContractApp() {
+    const col = document.getElementById('contract-collection');
+    if (!col) return;
+    const host = col.parentElement || document.body;
+    const pool = [
+      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Боец', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
+      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
+      { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
+      { name: '★ Штык-нож | Ультрафиолет', price: 10124, img: './_external/cdn6.gamecontent.io/images/skin/1005/middle-5c793cb2a26b3.png' },
+      { name: '★ Нож-бабочка | Городская маскировка', price: 30780, img: './_external/cdn6.gamecontent.io/images/skin/783/middle-5c793c4c869c2.png' },
+      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' }
+    ];
+    let selected = new Set();
+
+    const wrap = document.createElement('div');
+    wrap.style.cssText = 'max-width:980px;margin:20px auto;padding:16px;color:#fff;';
+    host.innerHTML = '';
+    host.appendChild(wrap);
+
+    function render() {
+      const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
+      const selArr = [...selected].filter((i) => inv[i]).map((i) => inv[i]);
+      const sum = selArr.reduce((s, it) => s + it.price, 0);
+      const minOut = Math.round(sum * 0.5);
+      const maxOut = Math.round(sum * 3.0);
+
+      wrap.innerHTML = `
+        <div style="background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;text-align:center;margin-bottom:18px;">
+          <h2 style="margin:0 0 8px;">📜 КОНТРАКТЫ (${selArr.length} / 10)</h2>
+          <div style="color:#94a3b8;font-size:13px;margin-bottom:12px;">Сумма: <b style="color:#f97316;">${sum.toFixed(0)} ₽</b> · Возможный дроп: <b>${minOut} — ${maxOut} ₽</b></div>
+          <button id="ct-sign" ${selArr.length < 3 ? 'disabled' : ''} style="background:#f97316;color:#fff;border:none;padding:12px 28px;border-radius:6px;font-weight:800;cursor:pointer;opacity:${selArr.length < 3 ? 0.5 : 1};">ПОДПИСАТЬ КОНТРАКТ</button>
+        </div>
+        <div style="background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:14px;">
+          <div style="font-weight:700;margin-bottom:10px;">Мои предметы (${inv.length}) — выбери от 3 до 10:</div>
+          <div id="ct-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;"></div>
+        </div>
+      `;
+
+      const grid = document.getElementById('ct-grid');
+      if (!inv.length) grid.innerHTML = '<div style="color:#64748b;">Инвентарь пуст</div>';
+      inv.forEach((it, idx) => {
+        const active = selected.has(idx);
+        const d = document.createElement('div');
+        d.style.cssText = `background:#12151c;border:1px solid ${active ? '#f97316' : '#262c3a'};border-radius:6px;padding:8px;text-align:center;cursor:pointer;`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:90px;height:64px;object-fit:contain;" /><div style="font-size:11px;">${it.name}</div>`;
+        d.onclick = () => {
+          if (selected.has(idx)) selected.delete(idx);
+          else if (selected.size < 10) selected.add(idx);
+          render();
+        };
+        grid.appendChild(d);
+      });
+
+      document.getElementById('ct-sign').onclick = () => {
+        if (selArr.length < 3) return;
+        const remain = inv.filter((_, idx) => !selected.has(idx));
+        const cand = pool.filter((p) => p.price >= minOut && p.price <= maxOut);
+        const pickFrom = cand.length ? cand : pool;
+        const drop = { ...pickFrom[Math.floor(Math.random() * pickFrom.length)] };
+        remain.unshift(drop);
+        localStorage.setItem('cb_sim_inv', JSON.stringify(remain));
+
+        const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
+        st.contracts += 1;
+        if (!st.best || drop.price > st.best.price) st.best = drop;
+        localStorage.setItem('cb_sim_stats', JSON.stringify(st));
+
+        selected.clear();
+        playWin();
+        if (window.pushLiveDrop) window.pushLiveDrop(drop);
+        showToast(`📜 Контракт выполнен! Получен ${drop.name} (${drop.price} ₽)`);
+        render();
+      };
+    }
+
+    render();
+  }
+
+  function injectSoundBtn() {
+    if (document.getElementById('cb-sound-btn')) return;
+    const b = document.createElement('button');
+    b.id = 'cb-sound-btn';
+    b.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
+    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;';
+    b.onclick = () => {
+      soundOn = !soundOn;
+      localStorage.setItem('cb_sound', soundOn ? '1' : '0');
+      b.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
+    };
+    document.body.appendChild(b);
+  }
+
   window.CBSim = { getBal, setBal };
   function init() {
     renderBal();
     hookWallet();
+    injectSoundBtn();
+    initLiveDrops();
     renderProfileApp();
     initUpgradeApp();
+    initContractApp();
     initCasePage();
   }
   if (document.readyState === 'loading') {
