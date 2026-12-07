@@ -198,11 +198,11 @@
     const contentTitle = Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find((el) => el.textContent.trim() === 'СОДЕРЖИМОЕ КЕЙСА');
     const anchor = contentTitle || (firstImg ? firstImg.closest('section, div[class]') : null);
     const box = document.createElement('div');
-    box.style.cssText = 'max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;text-align:center;';
+    box.style.cssText = 'width:100%;max-width:960px;margin:20px auto;background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;color:#fff;position:relative;z-index:20;text-align:center;box-sizing:border-box;';
     box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <b style="font-size:16px;text-transform:uppercase;">Открытие кейса</b>
-        <button id="cb-spin-go" style="background:#f97316;color:#fff;border:none;padding:10px 22px;border-radius:6px;font-weight:700;cursor:pointer;">ОТКРЫТЬ ЗА ${casePrice} ₽</button>
+        <button id="cb-spin-go" style="background:#f97316;color:#fff;border:none;padding:10px 22px;border-radius:6px;font-weight:700;cursor:pointer;white-space:nowrap;">ОТКРЫТЬ ЗА ${casePrice} ₽</button>
       </div>
       <div style="position:relative;overflow:hidden;height:140px;background:#12151c;border:1px solid #262c3a;border-radius:8px;">
         <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f97316;z-index:10;transform:translateX(-50%);"></div>
@@ -224,17 +224,8 @@
     const track = document.getElementById('cb-track');
     const modal = document.getElementById('cb-drop-modal');
 
-    document.getElementById('cb-spin-go').onclick = () => {
-      if (spinning) return;
-      if (getBal() < casePrice) return alert('Недостаточно средств! Нажми на кошелёк в шапке.');
-      setBal(getBal() - casePrice);
-      spinning = true;
-      modal.style.display = 'none';
-      track.style.transition = 'none';
-      track.style.transform = 'translateX(0)';
+    function fillTrack(winIdx) {
       track.innerHTML = '';
-
-      const winIdx = 36;
       let winItem = null;
       for (let i = 0; i < 46; i++) {
         const it = items[Math.floor(Math.random() * items.length)];
@@ -244,6 +235,22 @@
         tile.innerHTML = `<img src="${it.img}" style="width:84px;height:60px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
         track.appendChild(tile);
       }
+      return winItem;
+    }
+
+    fillTrack(-1);
+
+    document.getElementById('cb-spin-go').onclick = () => {
+      if (spinning) return;
+      if (getBal() < casePrice) return alert('Недостаточно средств! Нажми на кошелёк в шапке.');
+      setBal(getBal() - casePrice);
+      spinning = true;
+      modal.style.display = 'none';
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0)';
+
+      const winIdx = 36;
+      const winItem = fillTrack(winIdx);
 
       const boxW = track.parentElement.clientWidth;
       const offset = (winIdx * 140) + 70 - (boxW / 2) + (Math.random() * 50 - 25);
