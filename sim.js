@@ -178,9 +178,14 @@
   }
 
   window.CBSim = { getBal, setBal };
-  window.addEventListener('DOMContentLoaded', () => {
+  function init() {
     renderBal();
     hookWallet();
     renderProfileApp();
-  });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
 })();
