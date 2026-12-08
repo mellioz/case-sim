@@ -144,6 +144,46 @@
     return arr[0];
   }
 
+  function spawnConfetti(host) {
+    if (!host) return;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const c = document.createElement('canvas');
+    c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:50;';
+    c.width = host.clientWidth || 400;
+    c.height = host.clientHeight || 260;
+    host.appendChild(c);
+    const ctx = c.getContext('2d');
+    const cols = ['#f97316', '#fbbf24', '#22c55e', '#38bdf8', '#a855f7', '#ef4444'];
+    const parts = Array.from({ length: 48 }, () => ({
+      x: c.width / 2 + (Math.random() * 80 - 40),
+      y: c.height / 2,
+      vx: Math.random() * 10 - 5,
+      vy: -(Math.random() * 8 + 3),
+      s: Math.random() * 6 + 4,
+      col: cols[Math.floor(Math.random() * cols.length)],
+      a: 1
+    }));
+    function tick() {
+      ctx.clearRect(0, 0, c.width, c.height);
+      let alive = false;
+      for (const p of parts) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.a -= 0.015;
+        if (p.a > 0) {
+          alive = true;
+          ctx.globalAlpha = Math.max(0, p.a);
+          ctx.fillStyle = p.col;
+          ctx.fillRect(p.x, p.y, p.s, p.s * 0.6);
+        }
+      }
+      if (alive) requestAnimationFrame(tick);
+      else c.remove();
+    }
+    requestAnimationFrame(tick);
+  }
+
   function showToast(msg, type = 'ok') {
     let box = document.getElementById('cb-toast');
     if (!box) {
@@ -511,13 +551,13 @@
         <span>раз</span>
       </div>
       <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;">
-        <button id="cb-spin-go" class="cb-3d cb-3d-orange" style="padding:13px 28px;font-size:13px;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${fmtNum(basePrice)} ₽</button>
+        <button id="cb-spin-go" class="cb-3d cb-3d-orange" style="padding:13px 28px;font-size:13px;text-transform:uppercase;">ОТКРЫТЬ ЗА ${fmtNum(basePrice)} ₽</button>
         <button id="cb-spin-fast" class="cb-3d cb-3d-dark" style="padding:13px 28px;font-size:13px;text-transform:uppercase;border:1px solid rgba(249,115,22,0.5);">⚡ БЫСТРО ЗА ${fmtNum(basePrice)} ₽</button>
       </div>
       <div id="cb-drop-modal" class="cb-glass" style="display:none;margin:18px auto 0;max-width:720px;padding:20px;text-align:center;">
         <div id="cb-drops-grid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:16px;"></div>
-        <button id="cb-d-keep" class="cb-3d cb-3d-green" style="padding:10px 20px;margin-right:10px;font-size:13px;">✓ В инвентарь</button>
-        <button id="cb-d-sell" class="cb-3d cb-3d-dark" style="padding:10px 20px;font-size:13px;">💰 Продать всё</button>
+        <button id="cb-d-keep" class="cb-3d cb-3d-green" style="padding:10px 20px;margin-right:10px;font-size:13px;">В инвентарь</button>
+        <button id="cb-d-sell" class="cb-3d cb-3d-dark" style="padding:10px 20px;font-size:13px;">Продать всё</button>
       </div>
     `;
     if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor);
@@ -529,7 +569,7 @@
 
     function updatePriceBtns() {
       const total = basePrice * openCount;
-      btnGo.textContent = `📦 ОТКРЫТЬ ЗА ${fmtNum(total)} ₽`;
+      btnGo.textContent = `ОТКРЫТЬ ЗА ${fmtNum(total)} ₽`;
       btnFast.textContent = `⚡ БЫСТРО ЗА ${fmtNum(total)} ₽`;
       cntWrap.querySelectorAll('button').forEach((b) => {
         const active = Number(b.textContent) === openCount;
@@ -627,8 +667,9 @@
             <div style="color:#fb923c;font-weight:800;font-size:12px;margin-top:2px;">${fmtNum(d.price)} ₽</div>
           </div>`).join('');
         const sellSum = Math.round(drops.reduce((s, d) => s + d.price, 0) * 100) / 100;
-        document.getElementById('cb-d-sell').textContent = `💰 Продать (${fmtNum(sellSum, 2)} ₽)`;
+        document.getElementById('cb-d-sell').textContent = `Продать (${fmtNum(sellSum, 2)} ₽)`;
         modal.style.display = 'block';
+        if (fast) spawnConfetti(modal);
       }
 
       const drops = [];
@@ -658,14 +699,14 @@
         tracks.push(tr);
       }
 
-      const dur = 6.5;
-      const curve = 'cubic-bezier(0.06, 0.91, 0.14, 1)';
+      const dur = 5.0;
+      const curve = 'cubic-bezier(0.39, 0.575, 0.565, 1)';
       if (tracks[0]) syncTickTrack(tracks[0], 154, dur);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         tracks.forEach((tr) => {
           const boxW = tr.parentElement.clientWidth || 600;
           const winTile = tr.children[winIdx];
-          const jitter = Math.random() * 96 - 48;
+          const jitter = Math.random() * 88 - 44;
           const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + jitter;
           tr.style.transition = `transform ${dur}s ${curve}`;
           tr.style.transform = `translateX(-${offset}px)`;
@@ -674,13 +715,18 @@
 
       setTimeout(() => {
         tracks.forEach((tr) => {
-          const wt = tr.children[winIdx];
-          if (wt) {
-            wt.style.transform = 'scale(1.07)';
-            wt.style.borderColor = '#fbbf24';
-            wt.style.boxShadow = '0 0 28px rgba(249,115,22,0.85), inset 0 1px 0 rgba(255,255,255,0.3)';
-          }
+          Array.from(tr.children).forEach((tile, idx) => {
+            if (idx === winIdx) {
+              tile.style.transform = 'scale(1.08)';
+              tile.style.borderColor = '#fbbf24';
+              tile.style.boxShadow = '0 0 28px rgba(249,115,22,0.85), inset 0 1px 0 rgba(255,255,255,0.3)';
+            } else {
+              tile.style.filter = 'grayscale(1)';
+              tile.style.opacity = '0.32';
+            }
+          });
         });
+        spawnConfetti(rWrap);
         playWin();
       }, dur * 1000);
 
@@ -843,7 +889,8 @@
           .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow:hidden; box-sizing:border-box; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
           .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:none; }
-          .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; overflow:hidden; }
+          .up-wheel::after { content:''; position:absolute; inset:-8px; border-radius:50%; background:repeating-conic-gradient(rgba(255,255,255,0.22) 0deg 1deg, transparent 1deg 6deg); -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px)); pointer-events:none; }
+          .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:2px dashed rgba(255,255,255,0.18); position:relative; overflow:hidden; }
           .up-wheel-in::before { content:''; position:absolute; inset:26px; opacity:0.08; pointer-events:none; background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' fill='%2394a3b8'><path d='M36 10h-8l-2 6h12l-2-6zm4 8H24c-6 4-10 12-10 22 0 11 8 18 18 18s18-7 18-18c0-10-4-18-10-22z'/></svg>") center/contain no-repeat; }
           .up-lbl { position:absolute; font-size:11px; font-weight:700; color:#94a3b8; z-index:3; }
           .up-lbl.t { top:6px; left:50%; transform:translateX(-50%); }
@@ -1065,15 +1112,9 @@
         const targetDeg = win
           ? (Math.random() < 0.5 ? Math.random() * halfDeg : 360 - Math.random() * halfDeg)
           : (halfDeg + Math.random() * (360 - 2 * halfDeg));
-        const anims = [
-          { dur: 6.8, rot: 2520, curve: 'cubic-bezier(0.42, 0.02, 0.08, 1)' },
-          { dur: 7.4, rot: 2880, curve: 'cubic-bezier(0.32, 0.02, 0.05, 1.03)' },
-          { dur: 5.8, rot: 2160, curve: 'cubic-bezier(0.18, 0.88, 0.12, 1)' },
-          { dur: 7.0, rot: 3240, curve: 'cubic-bezier(0.55, 0.0, 0.06, 1)' }
-        ];
         const anim = fastMode
-          ? { dur: 1.2, rot: 360, curve: 'cubic-bezier(0.15, 0.85, 0.2, 1)' }
-          : anims[Math.floor(Math.random() * anims.length)];
+          ? { dur: 1.0, rot: 360, curve: 'cubic-bezier(0.41, 0, 0, 1)' }
+          : { dur: 8.0, rot: 1800, curve: 'cubic-bezier(0.18, 0.1, 0.11, 1)' };
         const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
         needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
@@ -1093,14 +1134,31 @@
           localStorage.setItem('cb_sim_stats', JSON.stringify(st));
           syncCloud();
 
-          selMyIdxs.clear();
-          selTarget = null;
-          addBal = 0;
-          if (win && targetItem) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(targetItem); }
-          else playLose();
-          showToast(win && targetItem ? `🎉 Успех! Выпал ${targetItem.name} (${fmtNum(targetItem.price)} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
-          render();
-        }, (anim.dur * 1000) + 150);
+          const chNum = document.getElementById('up-ch-num');
+          const chMsg = document.getElementById('up-msg');
+          const slots = app.querySelectorAll('.up-slot');
+          const tgSlot = slots[1];
+          if (win && targetItem) {
+            if (chNum) { chNum.textContent = 'Успешно!'; chNum.style.color = '#4ade80'; chNum.style.fontSize = '22px'; }
+            if (chMsg) chMsg.textContent = 'вы это сделали';
+            if (tgSlot) spawnConfetti(tgSlot);
+            playWin();
+            if (window.pushLiveDrop) window.pushLiveDrop(targetItem);
+          } else {
+            const near = Math.abs(targetDeg - halfDeg) < 18 || Math.abs((360 - targetDeg) - halfDeg) < 18;
+            if (chNum) { chNum.textContent = near ? 'Почти' : 'Увы'; chNum.style.color = '#f87171'; chNum.style.fontSize = '24px'; }
+            if (chMsg) chMsg.textContent = near ? 'попробуем еще' : 'еще раз';
+            if (tgSlot) { const im = tgSlot.querySelector('img'); if (im) im.style.filter = 'grayscale(1)'; }
+            playLose();
+          }
+          showToast(win && targetItem ? `Успешно! Выпал ${targetItem.name} (${fmtNum(targetItem.price)} ₽)` : 'Увы! Предмет сгорел.', win ? 'ok' : 'err');
+          setTimeout(() => {
+            selMyIdxs.clear();
+            selTarget = null;
+            addBal = 0;
+            render();
+          }, 1600);
+        }, (anim.dur * 1000) + 120);
       };
       updateWheelAnim(halfDeg);
     }
@@ -1385,8 +1443,39 @@
         hasSigned = false;
         playWin();
         if (window.pushLiveDrop) window.pushLiveDrop(drop);
-        showToast(`📜 Контракт выполнен! Получен ${drop.name} (${fmtNum(drop.price)} ₽)`);
-        render();
+
+        // Clear top 10 slots immediately & run 2000ms blur-reveal inside right panel
+        wrap.querySelectorAll('.ct-slot').forEach((sl) => {
+          sl.classList.remove('filled');
+          sl.style.borderColor = '#222838';
+          sl.innerHTML = `<svg width="64" height="28" viewBox="0 0 140 60" style="opacity:0.12;"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>`;
+        });
+        const rightCard = document.getElementById('ct-sign').closest('.cb-glass');
+        if (rightCard) {
+          rightCard.innerHTML = `
+            <div class="ct-result" style="position:relative;padding:24px 12px;text-align:center;overflow:hidden;">
+              <div style="position:absolute;inset:-40px;background:radial-gradient(circle,rgba(249,115,22,0.28) 0%,transparent 65%);pointer-events:none;"></div>
+              <div id="ct-rev-box" style="position:relative;z-index:2;filter:blur(18px);transform:scale(0.86);transition:filter 2000ms ease-out, transform 2000ms ease-out;">
+                <img src="${fixImg(drop.img)}" style="width:180px;height:130px;object-fit:contain;filter:drop-shadow(0 12px 24px rgba(0,0,0,0.6));margin:0 auto 10px;display:block;" />
+                <div style="font-size:16px;font-weight:800;color:#fff;">${drop.name}</div>
+                <div style="font-size:15px;font-weight:800;color:#fb923c;margin-top:4px;">${fmtNum(drop.price)} ₽</div>
+              </div>
+              <button id="ct-new-btn" class="cb-3d cb-3d-orange" style="position:relative;z-index:2;margin-top:18px;padding:11px 26px;font-size:13px;opacity:0;transition:opacity 0.4s;">НОВЫЙ КОНТРАКТ</button>
+            </div>
+          `;
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            const rb = document.getElementById('ct-rev-box');
+            if (rb) { rb.style.filter = 'blur(0px)'; rb.style.transform = 'scale(1)'; }
+          }));
+          setTimeout(() => {
+            spawnConfetti(rightCard);
+            const nb = document.getElementById('ct-new-btn');
+            if (nb) { nb.style.opacity = '1'; nb.onclick = () => render(); }
+          }, 2000);
+        } else {
+          render();
+        }
+        showToast(`Контракт выполнен! Получен ${drop.name} (${fmtNum(drop.price)} ₽)`);
       };
     }
 
