@@ -107,12 +107,34 @@
     requestAnimationFrame(step);
   }
 
-  function pickWeighted(arr) {
+  function pickWeighted(arr, basePrice) {
     const boost = parseFloat(localStorage.getItem('cb_admin_case_boost') || '1');
-    const weights = arr.map((it) => {
-      const p = Math.max(it.price || 50, 20);
-      return boost >= 100 ? p : (1 / Math.pow(p, 1.15)) * (p > 500 ? boost : 1);
-    });
+    const prices = arr.map((it) => Math.max(it.price || 50, 1));
+    if (boost >= 100) {
+      let maxIdx = 0;
+      for (let i = 1; i < prices.length; i++) if (prices[i] > prices[maxIdx]) maxIdx = i;
+      return arr[maxIdx];
+    }
+    let exp = 1.25;
+    if (basePrice && prices.length > 1) {
+      const minP = Math.min(...prices), maxP = Math.max(...prices);
+      const targetRtp = Math.min(maxP * 0.95, Math.max(minP * 1.05, basePrice * 0.80));
+      if (targetRtp > minP && targetRtp < maxP) {
+        let lo = 0.35, hi = 2.8;
+        for (let step = 0; step < 16; step++) {
+          const mid = (lo + hi) / 2;
+          let ws = 0, ev = 0;
+          for (let i = 0; i < prices.length; i++) {
+            const w = 1 / Math.pow(prices[i], mid);
+            ws += w; ev += w * prices[i];
+          }
+          if ((ev / ws) > targetRtp) lo = mid; else hi = mid;
+        }
+        exp = (lo + hi) / 2;
+      }
+    }
+    const thresh = basePrice || 500;
+    const weights = prices.map((p) => (1 / Math.pow(p, exp)) * (p >= thresh ? boost : 1));
     const sum = weights.reduce((a, b) => a + b, 0);
     let r = Math.random() * sum;
     for (let i = 0; i < arr.length; i++) {
@@ -147,16 +169,16 @@
 
   if (!localStorage.getItem('cb_sim_seeded')) {
     const POOL = [
-      { name: 'AWP | Азимов', price: 3200, img: '../_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
-      { name: 'AWP | Красная линия', price: 1450, img: '../_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
-      { name: 'AWP | Скоростной зверь', price: 2100, img: '../_external/cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png' },
-      { name: 'AWP | Боец', price: 680, img: '../_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
-      { name: 'AWP | Элитное снаряжение', price: 420, img: '../_external/cdn6.gamecontent.io/images/skin/4107/middle-5c793fa9908ee.png' },
-      { name: 'AWP | Удар молнии', price: 4900, img: '../_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
-      { name: 'AWP | Мортис', price: 350, img: '../_external/cdn6.gamecontent.io/images/skin/17393/middle-64ba3d5c16387.png' },
-      { name: 'AWP | Древесная гадюка', price: 290, img: '../_external/cdn6.gamecontent.io/images/skin/17309/middle-63ef4470408d0.png' },
-      { name: 'AWP | Фобос', price: 180, img: '../_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
-      { name: 'AWP | Нео-Нуар', price: 2750, img: '../_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' }
+      { name: 'AWP | Фобос', price: 145, img: '../_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Мортис', price: 240, img: '../_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Древесная гадюка', price: 259, img: '../_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
+      { name: 'AWP | Элитное снаряжение', price: 680, img: '../_external/cdn6.gamecontent.io/images/skin/1872/middle-5c793d9da2639.png' },
+      { name: 'AK-47 | Снежный вихрь', price: 1105, img: '../_external/cdn6.gamecontent.io/images/skin/1552/middle-5c793d5037144.png' },
+      { name: 'AWP | Скоростной зверь', price: 2328, img: '../_external/cdn6.gamecontent.io/images/skin/1307/middle-5c793d24e8b5e.png' },
+      { name: 'Desert Eagle | Поток информации', price: 2480, img: '../_external/cdn6.gamecontent.io/images/skin/14386/middle-5f387ac223a8d.png' },
+      { name: 'AWP | Красная линия', price: 2895, img: '../_external/cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png' },
+      { name: 'AWP | Поток информации', price: 3002, img: '../_external/cdn6.gamecontent.io/images/skin/19693/middle-67f7e6545f7c5.png' },
+      { name: 'AWP | Азимов', price: 5300, img: '../_external/cdn6.gamecontent.io/images/skin/496/middle-674877620a8d7.png' }
     ];
     const seeded = Array.from({ length: 20 }, () => ({ ...POOL[Math.floor(Math.random() * POOL.length)] }));
     localStorage.setItem('cb_sim_inv', JSON.stringify(seeded));
@@ -452,11 +474,11 @@
       track.style.transform = 'translateX(0)';
 
       const winIdx = 36;
-      const mainWin = pickWeighted(items);
+      const mainWin = pickWeighted(items, basePrice);
       fillTrack(winIdx, mainWin);
       const drops = [mainWin];
       for (let k = 1; k < openCount; k++) {
-        drops.push(pickWeighted(items));
+        drops.push(pickWeighted(items, basePrice));
       }
 
       const dur = fast ? 0.6 : 4.4;
@@ -526,20 +548,21 @@
     if (!app) return;
 
     const TARGETS = [
-      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
-      { name: 'AWP | Древесная гадюка', price: 290, img: './_external/cdn6.gamecontent.io/images/skin/17309/middle-63ef4470408d0.png' },
-      { name: 'AWP | Мортис', price: 350, img: './_external/cdn6.gamecontent.io/images/skin/17393/middle-64ba3d5c16387.png' },
-      { name: 'AWP | Элитное снаряжение', price: 420, img: './_external/cdn6.gamecontent.io/images/skin/4107/middle-5c793fa9908ee.png' },
-      { name: 'AWP | Боец', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
-      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
-      { name: 'AWP | Скоростной зверь', price: 2100, img: './_external/cdn6.gamecontent.io/images/skin/10797/middle-5e8d84fa04203.png' },
-      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
-      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
-      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png' },
+      { name: 'AWP | Фобос', price: 145, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Мортис', price: 240, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Древесная гадюка', price: 259, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
+      { name: 'AWP | Элитное снаряжение', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/1872/middle-5c793d9da2639.png' },
+      { name: 'AK-47 | Снежный вихрь', price: 1105, img: './_external/cdn6.gamecontent.io/images/skin/1552/middle-5c793d5037144.png' },
+      { name: 'AWP | Скоростной зверь', price: 2328, img: './_external/cdn6.gamecontent.io/images/skin/1307/middle-5c793d24e8b5e.png' },
+      { name: 'Desert Eagle | Поток информации', price: 2480, img: './_external/cdn6.gamecontent.io/images/skin/14386/middle-5f387ac223a8d.png' },
+      { name: 'AWP | Красная линия', price: 2895, img: './_external/cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png' },
+      { name: 'AWP | Поток информации', price: 3002, img: './_external/cdn6.gamecontent.io/images/skin/19693/middle-67f7e6545f7c5.png' },
       { name: '★ StatTrak™ Фальшион | Африканская сетка', price: 5010, img: './_external/cdn6.gamecontent.io/images/skin/1342/middle-5c793d3718a31.png' },
+      { name: 'AWP | Азимов', price: 5300, img: './_external/cdn6.gamecontent.io/images/skin/496/middle-674877620a8d7.png' },
       { name: '★ Нож «Бродяга» | Северный лес', price: 5749, img: './_external/cdn6.gamecontent.io/images/skin/10120/middle-5de0f671dacc3.png' },
       { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
       { name: 'M4A1-S | Огонь Чантико', price: 7460, img: './_external/cdn6.gamecontent.io/images/skin/2133/middle-5c793dcad6460.png' },
+      { name: 'AWP | Боец', price: 7537, img: './_external/cdn6.gamecontent.io/images/skin/977/middle-5c793c9fe753e.png' },
       { name: '★ Перчатки спецназа | Градиент', price: 8307, img: './_external/cdn6.gamecontent.io/images/skin/3713/middle-5c793f6f85484.png' },
       { name: '★ Штык-нож | Ультрафиолет', price: 10124, img: './_external/cdn6.gamecontent.io/images/skin/1005/middle-5c793cb2a26b3.png' },
       { name: '★ Нож с лезвием-крюком | Гамма-волны', price: 10789, img: './_external/cdn6.gamecontent.io/images/skin/2190/middle-5c793df1dc0e7.png' },
@@ -549,9 +572,10 @@
       { name: '★ Штык-нож M9 | Сажа', price: 20154, img: './_external/cdn6.gamecontent.io/images/skin/279/middle-5c793b35b8987.png' },
       { name: '★ StatTrak™ Нож «Бродяга» | Градиент', price: 22523, img: './_external/cdn6.gamecontent.io/images/skin/10695/middle-5e1b5c4a2fc79.png' },
       { name: '★ StatTrak™ Складной нож | Градиент', price: 24561, img: './_external/cdn6.gamecontent.io/images/skin/391/middle-5c793b7981ed4.png' },
+      { name: 'AWP | Удар молнии', price: 29500, img: './_external/cdn6.gamecontent.io/images/skin/197/middle-5c793af560a85.png' },
       { name: '★ Нож-бабочка | Городская маскировка', price: 30780, img: './_external/cdn6.gamecontent.io/images/skin/783/middle-5c793c4c869c2.png' },
       { name: '★ Нож-бабочка | Ночь', price: 35555, img: './_external/cdn6.gamecontent.io/images/skin/780/middle-5c793c4ab88ad.png' },
-      { name: 'Desert Eagle | Буря на закате', price: 40478, img: './_external/cdn6.gamecontent.io/images/skin/1288/middle-5c793d1781a98.png' },
+      { name: 'Desert Eagle | Буря на закате 壱', price: 40478, img: './_external/cdn6.gamecontent.io/images/skin/1288/middle-5c793d1781a98.png' },
       { name: '★ Керамбит | Поверхностная закалка', price: 50000, img: './_external/cdn6.gamecontent.io/images/skin/318/middle-5c793b4bbe0e7.png' },
       { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' },
       { name: '★ Нож-бабочка | Волны', price: 148800, img: './_external/cdn6.gamecontent.io/images/skin/2862/middle-5c793edd9cc99.png' },
@@ -591,7 +615,7 @@
       const maxAdd = Math.min(Math.floor(getBal()), needFor75);
       if (addBal > maxAdd) addBal = maxAdd;
       const myTotal = myItemsSum + addBal;
-      const chance = myTotal > 0 && selTarget ? Math.min(85, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
+      const chance = myTotal > 0 && selTarget ? Math.min(75, Math.max(1, (myTotal / selTarget.price) * 90)) : 0;
       const halfDeg = chance * 1.8;
       const wheelBg = `conic-gradient(from 180deg, #ef4444 0deg, #f97316 ${Math.min(halfDeg, 55)}deg, #eab308 ${Math.min(halfDeg, 100)}deg, #22c55e ${halfDeg}deg, #1e2330 ${halfDeg}deg ${360 - halfDeg}deg, #22c55e ${360 - halfDeg}deg, #eab308 ${Math.max(360 - halfDeg, 260)}deg, #f97316 ${Math.max(360 - halfDeg, 305)}deg, #ef4444 360deg)`;
       const chanceLabel = chance >= 70 ? 'очень высокий шанс' : (chance >= 45 ? 'высокий шанс' : (chance >= 20 ? 'неплохой шанс' : (chance > 0 ? 'низкий шанс' : 'выбери скин')));
@@ -866,13 +890,13 @@
     const box = document.getElementById('live-drops');
     if (!box) return;
     const pool = [
-      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png', bg: 'linear-gradient(135deg,#4c1d95,#1e1b4b)' },
-      { name: 'AWP | Удар молнии', price: 4900, img: './_external/cdn6.gamecontent.io/images/skin/1196/middle-68dfc8d28e434.png', bg: 'linear-gradient(135deg,#7f1d1d,#2a1015)' },
+      { name: 'AWP | Азимов', price: 5300, img: './_external/cdn6.gamecontent.io/images/skin/496/middle-674877620a8d7.png', bg: 'linear-gradient(135deg,#4c1d95,#1e1b4b)' },
+      { name: 'AWP | Удар молнии', price: 29500, img: './_external/cdn6.gamecontent.io/images/skin/197/middle-5c793af560a85.png', bg: 'linear-gradient(135deg,#7f1d1d,#2a1015)' },
       { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png', bg: 'linear-gradient(135deg,#713f12,#271808)' },
       { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png', bg: 'linear-gradient(135deg,#713f12,#271808)' },
-      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png', bg: 'linear-gradient(135deg,#831843,#2d0c1c)' },
-      { name: 'AWP | Нео-Нуар', price: 2750, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
-      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
+      { name: 'AWP | Красная линия', price: 2895, img: './_external/cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png', bg: 'linear-gradient(135deg,#831843,#2d0c1c)' },
+      { name: 'AWP | Поток информации', price: 3002, img: './_external/cdn6.gamecontent.io/images/skin/19693/middle-67f7e6545f7c5.png', bg: 'linear-gradient(135deg,#581c87,#1e1033)' },
+      { name: 'AWP | Фобос', price: 145, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png', bg: 'linear-gradient(135deg,#1e3a8a,#0f172a)' }
     ];
     box.innerHTML = `<style>@keyframes cbPushIn{from{max-height:0;opacity:0;padding-top:0;padding-bottom:0;transform:translateY(-20px);}to{max-height:140px;opacity:1;padding-top:10px;padding-bottom:10px;transform:translateY(0);}}.cb-ld-card{position:relative;padding:10px 8px;border-bottom:1px solid #0d0f14;text-align:center;cursor:pointer;overflow:hidden;animation:cbPushIn 0.5s cubic-bezier(0.22,1,0.36,1);}.cb-ld-ov{position:absolute;inset:0;background:rgba(126,34,206,0.92);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;opacity:0;transition:opacity 0.18s;}.cb-ld-card:hover .cb-ld-ov{opacity:1;}</style>`;
     function pushDrop(it) {
