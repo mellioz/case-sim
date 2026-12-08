@@ -509,52 +509,8 @@
       spinning = true;
       modal.style.display = 'none';
       heroBox.style.display = 'none';
-      rWrap.style.display = 'flex';
-      rWrap.innerHTML = '';
 
-      const winIdx = 50;
-      const drops = [];
-      const tracks = [];
-      for (let k = 0; k < openCount; k++) {
-        const w = pickWeighted(items, basePrice);
-        drops.push(w);
-        const row = document.createElement('div');
-        row.className = 'cb-roulette-box';
-        row.style.cssText = 'position:relative;overflow:hidden;height:156px;border-radius:14px;';
-        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fbbf24,#f97316,#fbbf24);box-shadow:0 0 14px #f97316;z-index:10;transform:translateX(-50%);"><div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbbf24;"></div><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #fbbf24;"></div></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
-        rWrap.appendChild(row);
-        const tr = row.querySelector('.cb-track');
-        fillTrackEl(tr, winIdx, w);
-        tracks.push(tr);
-      }
-
-      const dur = fast ? 0.6 : 6.5;
-      const curve = fast ? 'cubic-bezier(0.15, 0.85, 0.2, 1)' : 'cubic-bezier(0.06, 0.91, 0.14, 1)';
-      if (tracks[0]) syncTickTrack(tracks[0], 154, dur);
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        tracks.forEach((tr) => {
-          const boxW = tr.parentElement.clientWidth || 600;
-          const winTile = tr.children[winIdx];
-          const jitter = fast ? (Math.random() * 40 - 20) : (Math.random() * 96 - 48);
-          const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + jitter;
-          tr.style.transition = `transform ${dur}s ${curve}`;
-          tr.style.transform = `translateX(-${offset}px)`;
-        });
-      }));
-
-      setTimeout(() => {
-        tracks.forEach((tr) => {
-          const wt = tr.children[winIdx];
-          if (wt) {
-            wt.style.transform = 'scale(1.07)';
-            wt.style.borderColor = '#fbbf24';
-            wt.style.boxShadow = '0 0 28px rgba(249,115,22,0.85), inset 0 1px 0 rgba(255,255,255,0.3)';
-          }
-        });
-        playWin();
-      }, dur * 1000);
-
-      setTimeout(() => {
+      function finishSpin(drops) {
         spinning = false;
         lastDrops = drops;
         const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
@@ -578,7 +534,62 @@
         const sellSum = Math.round(drops.reduce((s, d) => s + d.price, 0) * 100) / 100;
         document.getElementById('cb-d-sell').textContent = `💰 Продать (${sellSum.toFixed(2)} ₽)`;
         modal.style.display = 'block';
-      }, (dur * 1000) + (fast ? 80 : 450));
+      }
+
+      const drops = [];
+      for (let k = 0; k < openCount; k++) drops.push(pickWeighted(items, basePrice));
+
+      if (fast) {
+        rWrap.style.display = 'none';
+        playWin();
+        finishSpin(drops);
+        return;
+      }
+
+      rWrap.style.display = 'flex';
+      rWrap.innerHTML = '';
+
+      const winIdx = 50;
+      const tracks = [];
+      for (let k = 0; k < openCount; k++) {
+        const w = drops[k];
+        const row = document.createElement('div');
+        row.className = 'cb-roulette-box';
+        row.style.cssText = 'position:relative;overflow:hidden;height:156px;border-radius:14px;';
+        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fbbf24,#f97316,#fbbf24);box-shadow:0 0 14px #f97316;z-index:10;transform:translateX(-50%);"><div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbbf24;"></div><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #fbbf24;"></div></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
+        rWrap.appendChild(row);
+        const tr = row.querySelector('.cb-track');
+        fillTrackEl(tr, winIdx, w);
+        tracks.push(tr);
+      }
+
+      const dur = 6.5;
+      const curve = 'cubic-bezier(0.06, 0.91, 0.14, 1)';
+      if (tracks[0]) syncTickTrack(tracks[0], 154, dur);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        tracks.forEach((tr) => {
+          const boxW = tr.parentElement.clientWidth || 600;
+          const winTile = tr.children[winIdx];
+          const jitter = Math.random() * 96 - 48;
+          const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + jitter;
+          tr.style.transition = `transform ${dur}s ${curve}`;
+          tr.style.transform = `translateX(-${offset}px)`;
+        });
+      }));
+
+      setTimeout(() => {
+        tracks.forEach((tr) => {
+          const wt = tr.children[winIdx];
+          if (wt) {
+            wt.style.transform = 'scale(1.07)';
+            wt.style.borderColor = '#fbbf24';
+            wt.style.boxShadow = '0 0 28px rgba(249,115,22,0.85), inset 0 1px 0 rgba(255,255,255,0.3)';
+          }
+        });
+        playWin();
+      }, dur * 1000);
+
+      setTimeout(() => finishSpin(drops), (dur * 1000) + 450);
     }
 
     btnGo.onclick = () => runSpin(false);
