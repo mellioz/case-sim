@@ -1504,6 +1504,75 @@
     document.head.appendChild(st);
   }
 
+  function initHomeFavorites() {
+    const list = document.getElementById('caseList');
+    if (!list) return;
+    const favChk = document.getElementById('filter-fav');
+    const searchIn = document.getElementById('filter-input');
+    const favCnt = document.getElementById('favorite-count');
+    let favs = [];
+    try { favs = JSON.parse(localStorage.getItem('cb_fav_cases') || '[]'); } catch {}
+    if (!Array.isArray(favs)) favs = [];
+
+    const cards = Array.from(list.querySelectorAll('a[data-title]'));
+    const cats = Array.from(list.querySelectorAll('.category-title'));
+
+    function updateFavCount() {
+      if (favCnt) favCnt.textContent = String(favs.length);
+    }
+
+    function applyFilter() {
+      const onlyFav = favChk ? favChk.checked : false;
+      const q = searchIn ? searchIn.value.trim().toLowerCase() : '';
+      cards.forEach((a) => {
+        const key = a.getAttribute('href') || a.getAttribute('data-title');
+        const title = (a.getAttribute('data-title') || '').toLowerCase();
+        const show = (!onlyFav || favs.includes(key)) && (!q || title.includes(q));
+        a.style.display = show ? '' : 'none';
+      });
+      cats.forEach((cat) => {
+        if (!onlyFav && !q) { cat.style.display = ''; return; }
+        let el = cat.nextElementSibling;
+        let hasVis = false;
+        while (el && !el.classList.contains('category-title')) {
+          if (el.matches('a[data-title]') && el.style.display !== 'none') { hasVis = true; break; }
+          el = el.nextElementSibling;
+        }
+        cat.style.display = hasVis ? '' : 'none';
+      });
+    }
+
+    cards.forEach((a) => {
+      const key = a.getAttribute('href') || a.getAttribute('data-title');
+      if (getComputedStyle(a).position === 'static') a.style.position = 'relative';
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.title = 'В избранное';
+      const paint = () => {
+        const on = favs.includes(key);
+        star.textContent = on ? '★' : '☆';
+        star.style.cssText = `position:absolute;top:10px;right:10px;z-index:25;width:28px;height:28px;border-radius:8px;border:1px solid ${on ? 'rgba(251,191,36,0.75)' : 'rgba(255,255,255,0.16)'};background:${on ? 'rgba(249,115,22,0.28)' : 'rgba(15,19,28,0.78)'};color:${on ? '#fbbf24' : '#94a3b8'};font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(6px);transition:transform 0.14s;`;
+      };
+      paint();
+      star.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (favs.includes(key)) favs = favs.filter((x) => x !== key);
+        else favs.push(key);
+        localStorage.setItem('cb_fav_cases', JSON.stringify(favs));
+        paint();
+        updateFavCount();
+        applyFilter();
+      };
+      a.appendChild(star);
+    });
+
+    if (favChk) favChk.onchange = applyFilter;
+    if (searchIn) searchIn.oninput = applyFilter;
+    updateFavCount();
+    applyFilter();
+  }
+
   window.CBSim = { getBal, setBal };
   async function init() {
     inject3DTheme();
@@ -1525,6 +1594,7 @@
     hookWallet();
     injectSoundBtn();
     initAuthAndAdmin();
+    initHomeFavorites();
     initLiveDrops();
     renderProfileApp();
     initUpgradeApp();
