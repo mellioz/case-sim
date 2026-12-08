@@ -238,7 +238,7 @@
 
     const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
     const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
-    const sum = inv.reduce((s, i) => s + (i.price || 0), 0);
+    const sum = Math.round(inv.reduce((s, i) => s + (i.price || 0), 0) * 100) / 100;
 
     app.innerHTML = `
       <style>
@@ -538,8 +538,8 @@
             <div style="font-size:11px;font-weight:700;margin-top:6px;">${d.name}</div>
             <div style="color:#fb923c;font-weight:800;font-size:12px;margin-top:2px;">${d.price} ₽</div>
           </div>`).join('');
-        const sellSum = drops.reduce((s, d) => s + d.price, 0);
-        document.getElementById('cb-d-sell').textContent = `Продать (${sellSum} ₽)`;
+        const sellSum = Math.round(drops.reduce((s, d) => s + d.price, 0) * 100) / 100;
+        document.getElementById('cb-d-sell').textContent = `💰 Продать (${sellSum.toFixed(2)} ₽)`;
         modal.style.display = 'block';
       }, (dur * 1000) + (fast ? 80 : 450));
     }
@@ -636,7 +636,7 @@
     function render() {
       const inv = getInv();
       const myItems = [...selMyIdxs].filter((i) => inv[i]).map((i) => inv[i]);
-      const myItemsSum = myItems.reduce((s, it) => s + it.price, 0);
+      const myItemsSum = Math.round(myItems.reduce((s, it) => s + it.price, 0) * 100) / 100;
       const needFor75 = selTarget ? Math.max(0, Math.ceil((selTarget.price * 75) / 90 - myItemsSum)) : Math.floor(getBal());
       const maxAdd = Math.min(Math.floor(getBal()), needFor75);
       if (addBal > maxAdd) addBal = maxAdd;
@@ -966,7 +966,7 @@
     function render() {
       const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
       const selArr = [...selected].filter((i) => inv[i]).map((i) => inv[i]);
-      const sum = selArr.reduce((s, it) => s + it.price, 0);
+      const sum = Math.round(selArr.reduce((s, it) => s + it.price, 0) * 100) / 100;
       const minOut = Math.round(sum * 0.5);
       const maxOut = Math.round(sum * 3.0);
 
