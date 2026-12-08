@@ -393,10 +393,7 @@
       <div id="cb-case-hero" style="margin:6px auto 16px;">
         ${meta.img ? `<img src="${meta.img}" style="width:230px;height:190px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(249,115,22,0.28));" />` : ''}
       </div>
-      <div id="cb-roulette-box" style="display:none;position:relative;overflow:hidden;height:152px;background:#12151c;border:1px solid #262c3a;border-radius:8px;margin-bottom:16px;">
-        <div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:#f97316;z-index:10;transform:translateX(-50%);"></div>
-        <div id="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>
-      </div>
+      <div id="cb-roulettes-wrap" style="display:none;flex-direction:column;gap:12px;margin-bottom:16px;"></div>
       <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:#94a3b8;flex-wrap:wrap;">
         <span>Открыть</span>
         <span id="cb-cnt-btns" style="display:inline-flex;gap:4px;"></span>
@@ -443,12 +440,11 @@
     let spinning = false;
     let lastDrops = [];
     const heroBox = document.getElementById('cb-case-hero');
-    const rBox = document.getElementById('cb-roulette-box');
-    const track = document.getElementById('cb-track');
+    const rWrap = document.getElementById('cb-roulettes-wrap');
     const modal = document.getElementById('cb-drop-modal');
 
-    function fillTrack(winIdx, forcedWin) {
-      track.innerHTML = '';
+    function fillTrackEl(trackEl, winIdx, forcedWin) {
+      trackEl.innerHTML = '';
       let winItem = null;
       for (let i = 0; i < 46; i++) {
         const it = (i === winIdx && forcedWin) ? forcedWin : items[Math.floor(Math.random() * items.length)];
@@ -456,7 +452,7 @@
         const tile = document.createElement('div');
         tile.style.cssText = 'flex:0 0 142px;height:132px;margin:0 6px;background:linear-gradient(170deg,#232938,#131722);border-radius:10px;border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid #f97316;box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
         tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
-        track.appendChild(tile);
+        trackEl.appendChild(tile);
       }
       return winItem;
     }
@@ -469,26 +465,35 @@
       spinning = true;
       modal.style.display = 'none';
       heroBox.style.display = 'none';
-      rBox.style.display = 'block';
-      track.style.transition = 'none';
-      track.style.transform = 'translateX(0)';
+      rWrap.style.display = 'flex';
+      rWrap.innerHTML = '';
 
       const winIdx = 36;
-      const mainWin = pickWeighted(items, basePrice);
-      fillTrack(winIdx, mainWin);
-      const drops = [mainWin];
-      for (let k = 1; k < openCount; k++) {
-        drops.push(pickWeighted(items, basePrice));
+      const drops = [];
+      const tracks = [];
+      for (let k = 0; k < openCount; k++) {
+        const w = pickWeighted(items, basePrice);
+        drops.push(w);
+        const row = document.createElement('div');
+        row.className = 'cb-roulette-box';
+        row.style.cssText = 'position:relative;overflow:hidden;height:152px;border-radius:14px;';
+        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fb923c,#f97316);box-shadow:0 0 12px #f97316;z-index:10;transform:translateX(-50%);"></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
+        rWrap.appendChild(row);
+        const tr = row.querySelector('.cb-track');
+        fillTrackEl(tr, winIdx, w);
+        tracks.push(tr);
       }
 
       const dur = fast ? 0.6 : 4.4;
-      syncTickTrack(track, 140, dur);
+      if (tracks[0]) syncTickTrack(tracks[0], 140, dur);
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        const boxW = track.parentElement.clientWidth || 600;
-        const winTile = track.children[winIdx];
-        const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + (Math.random() * 40 - 20);
-        track.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
-        track.style.transform = `translateX(-${offset}px)`;
+        tracks.forEach((tr) => {
+          const boxW = tr.parentElement.clientWidth || 600;
+          const winTile = tr.children[winIdx];
+          const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + (Math.random() * 40 - 20);
+          tr.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
+          tr.style.transform = `translateX(-${offset}px)`;
+        });
       }));
 
       setTimeout(() => {
@@ -524,7 +529,7 @@
     document.getElementById('cb-d-keep').onclick = () => {
       lastDrops = [];
       modal.style.display = 'none';
-      rBox.style.display = 'none';
+      rWrap.style.display = 'none';
       heroBox.style.display = 'block';
     };
 
@@ -538,7 +543,7 @@
       }
       lastDrops = [];
       modal.style.display = 'none';
-      rBox.style.display = 'none';
+      rWrap.style.display = 'none';
       heroBox.style.display = 'block';
     };
   }
@@ -1205,7 +1210,7 @@
       .cb-in:focus { border-color:#f97316; box-shadow:inset 0 2px 6px rgba(0,0,0,0.55), 0 0 0 3px rgba(249,115,22,0.28); }
       .cb-drop-card { background:linear-gradient(170deg,#212738,#121621); border:1px solid rgba(255,255,255,0.1); border-bottom:3px solid #f97316; border-radius:10px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 20px rgba(0,0,0,0.48); transition:transform 0.18s; }
       .cb-drop-card:hover { transform:translateY(-4px) scale(1.03); }
-      #cb-roulette-box { background:linear-gradient(180deg,#0c0f17,#141926,#0c0f17)!important; border:1px solid rgba(255,255,255,0.1)!important; border-radius:14px!important; box-shadow:inset 0 10px 28px rgba(0,0,0,0.85), inset 0 -10px 24px rgba(0,0,0,0.75), 0 16px 40px rgba(0,0,0,0.6)!important; }
+      .cb-roulette-box { background:linear-gradient(180deg,#0c0f17,#141926,#0c0f17)!important; border:1px solid rgba(255,255,255,0.1)!important; border-radius:14px!important; box-shadow:inset 0 10px 28px rgba(0,0,0,0.85), inset 0 -10px 24px rgba(0,0,0,0.75), 0 16px 40px rgba(0,0,0,0.6)!important; }
       .up-slot, .up-box, .cb-p-card { background:linear-gradient(165deg,rgba(30,36,52,0.95),rgba(17,21,31,0.98))!important; border:1px solid rgba(255,255,255,0.09)!important; border-radius:12px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 12px 28px rgba(0,0,0,0.48)!important; }
       .up-card, .cb-p-item { background:linear-gradient(170deg,#1b202e,#11151e)!important; border:1px solid rgba(255,255,255,0.08)!important; border-radius:10px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 6px 14px rgba(0,0,0,0.38)!important; transition:transform 0.16s, border-color 0.16s, box-shadow 0.16s!important; }
       .up-card:hover, .cb-p-item:hover { transform:translateY(-3px); border-color:rgba(249,115,22,0.55)!important; }
