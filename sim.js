@@ -1333,6 +1333,7 @@
     } else {
       [authBlock, mobAuth].forEach((el) => {
         if (!el) return;
+        el.style.opacity = '1';
         el.querySelectorAll('img').forEach((img) => {
           img.src = getAvatar(curUser);
           img.alt = curUser;
