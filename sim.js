@@ -246,7 +246,7 @@
         </div>
         <div class="cb-p-col">
           <div class="cb-p-card" style="text-align:center;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;"><span>minet4ik</span><span>НАСТРОЙКИ ⚙️</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><span>НАСТРОЙКИ ⚙️</span></div>
             <img src="../_external/cdn6.gamecontent.io/images/avatars/thumb-6b146e71acf72.jpg" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262c3a;padding-top:10px;margin-top:8px;">
               <b id="cb-p-bal" style="font-size:18px;">${getBal().toFixed(2)} ₽</b>
@@ -983,6 +983,25 @@
       document.head.appendChild(st);
     }
     window.Verbox = function () {};
+
+    const authBlock = document.getElementById('auth-block');
+    const mobAuth = document.querySelector('#mobile-menu .auth-info');
+    if (!curUser) {
+      if (authBlock) authBlock.style.display = 'none';
+      if (mobAuth) mobAuth.style.display = 'none';
+    } else {
+      [authBlock, mobAuth].forEach((el) => {
+        if (!el) return;
+        const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        let n;
+        while ((n = w.nextNode())) {
+          if (n.nodeValue && n.nodeValue.includes('minet4ik')) {
+            n.nodeValue = n.nodeValue.replace(/minet4ik/g, curUser);
+          }
+        }
+      });
+    }
+
     const wrap = document.createElement('div');
     wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:8px;';
     wrap.innerHTML = `
@@ -991,27 +1010,26 @@
     `;
     document.body.appendChild(wrap);
 
-    document.getElementById('cb-auth-btn').onclick = () => {
-      if (curUser && confirm(`Выйти из аккаунта ${curUser}?`)) {
-        localStorage.removeItem('cb_user');
-        location.reload();
-        return;
-      }
+    function openAuthModal(required) {
+      if (document.getElementById('cb-auth-modal')) return;
       const m = document.createElement('div');
-      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:grid;place-items:center;';
+      m.id = 'cb-auth-modal';
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(10,12,18,0.92);backdrop-filter:blur(6px);z-index:999999;display:grid;place-items:center;';
       m.innerHTML = `
-        <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:300px;color:#fff;">
-          <h3 style="margin:0 0 12px;">Вход в аккаунт</h3>
-          <input id="cb-l-in" placeholder="Логин" style="width:100%;padding:8px;margin-bottom:8px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
-          <input id="cb-p-in" type="password" placeholder="Пароль" style="width:100%;padding:8px;margin-bottom:12px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
+        <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:22px;width:310px;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
+          <h3 style="margin:0 0 6px;">Вход / Регистрация</h3>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Введи логин и пароль. Новый логин зарегистрируется автоматически.</div>
+          <input id="cb-l-in" placeholder="Логин" style="width:100%;padding:9px;margin-bottom:8px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
+          <input id="cb-p-in" type="password" placeholder="Пароль" style="width:100%;padding:9px;margin-bottom:14px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
           <div style="display:flex;gap:8px;">
-            <button id="cb-l-go" style="flex:1;background:#f97316;color:#fff;border:none;padding:9px;border-radius:6px;font-weight:700;cursor:pointer;">Войти</button>
-            <button id="cb-l-cl" style="background:#262c3a;color:#fff;border:none;padding:9px 12px;border-radius:6px;cursor:pointer;">✕</button>
+            <button id="cb-l-go" style="flex:1;background:#f97316;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:700;cursor:pointer;">Войти / Создать</button>
+            ${required ? '' : '<button id="cb-l-cl" style="background:#262c3a;color:#fff;border:none;padding:10px 12px;border-radius:6px;cursor:pointer;">✕</button>'}
           </div>
         </div>`;
       document.body.appendChild(m);
-      document.getElementById('cb-l-cl').onclick = () => m.remove();
-      document.getElementById('cb-l-go').onclick = async () => {
+      const clBtn = document.getElementById('cb-l-cl');
+      if (clBtn) clBtn.onclick = () => m.remove();
+      const submit = async () => {
         const l = document.getElementById('cb-l-in').value.trim();
         const p = document.getElementById('cb-p-in').value;
         if (!l || !p) return showToast('Введи логин и пароль', 'err');
@@ -1037,6 +1055,19 @@
           showToast('Ошибка подключения к БД', 'err');
         }
       };
+      document.getElementById('cb-l-go').onclick = submit;
+      document.getElementById('cb-p-in').onkeydown = (e) => { if (e.key === 'Enter') submit(); };
+    }
+
+    if (!curUser) openAuthModal(true);
+
+    document.getElementById('cb-auth-btn').onclick = () => {
+      if (curUser && confirm(`Выйти из аккаунта ${curUser}?`)) {
+        localStorage.removeItem('cb_user');
+        location.reload();
+        return;
+      }
+      openAuthModal(!curUser);
     };
 
     const admBtn = document.getElementById('cb-adm-btn');
