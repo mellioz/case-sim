@@ -194,11 +194,18 @@
     syncCloud();
   }
 
+  function fmtNum(v, dec) {
+    const n = Number(v || 0);
+    const s = dec !== undefined ? n.toFixed(dec) : String(Math.round(n * 100) / 100);
+    const parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return parts.join('.');
+  }
   function renderBal() {
     const el = document.getElementById('user-balance');
-    if (el) el.textContent = getBal().toFixed(2);
+    if (el) el.textContent = fmtNum(getBal(), 2);
     const pBal = document.getElementById('cb-p-bal');
-    if (pBal) pBal.textContent = getBal().toFixed(2) + ' ₽';
+    if (pBal) pBal.textContent = fmtNum(getBal(), 2) + ' ₽';
   }
 
   function hookWallet() {
@@ -274,7 +281,7 @@
               <span>📦 ${st.cases}</span><span>⏫ ${st.upgrades}</span><span>📜 ${st.contracts}</span>
             </div>
             <div class="cb-p-muted">ВЫВЕДЕНО В STEAM</div>
-            <div style="font-size:18px;font-weight:700;margin-top:4px;"><span style="color:#f97316;">${st.withdrawn} ₽</span> <span class="cb-p-muted">${st.items} предметов</span></div>
+            <div style="font-size:18px;font-weight:700;margin-top:4px;"><span style="color:#f97316;">${fmtNum(st.withdrawn)} ₽</span> <span class="cb-p-muted">${st.items} предметов</span></div>
           </div>
         </div>
         <div class="cb-p-col">
@@ -282,7 +289,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><button id="cb-prof-settings" class="cb-3d cb-3d-dark" style="padding:5px 10px;font-size:11px;">НАСТРОЙКИ ⚙️</button></div>
             <img src="${getAvatar(localStorage.getItem('cb_user') || 'Гость')}" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262c3a;padding-top:10px;margin-top:8px;">
-              <b id="cb-p-bal" style="font-size:18px;">${getBal().toFixed(2)} ₽</b>
+              <b id="cb-p-bal" style="font-size:18px;">${fmtNum(getBal(), 2)} ₽</b>
               <button class="cb-p-btn" onclick="CBSim.setBal(CBSim.getBal()+1000)">+ ПОПОЛНИТЬ</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
@@ -292,7 +299,7 @@
           </div>
           <div class="cb-p-card">
             <div class="cb-p-h" style="text-align:center;">ЛУЧШИЙ ДРОП</div>
-            ${st.best ? `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:13px;font-weight:600;">${st.best.name}</div><div style="color:#f97316;font-weight:700;">${st.best.price} ₽</div></div><img src="${st.best.img}" style="width:64px;height:48px;object-fit:contain;" /></div>` : '<div class="cb-p-muted" style="text-align:center;">Пока нет дропа</div>'}
+            ${st.best ? `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:13px;font-weight:600;">${st.best.name}</div><div style="color:#f97316;font-weight:700;">${fmtNum(st.best.price)} ₽</div></div><img src="${st.best.img}" style="width:64px;height:48px;object-fit:contain;" /></div>` : '<div class="cb-p-muted" style="text-align:center;">Пока нет дропа</div>'}
           </div>
         </div>
         <div class="cb-p-col">
@@ -315,7 +322,7 @@
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
         <div style="font-size:14px;font-weight:700;">ВАШИ ПРЕДМЕТЫ (${inv.length})</div>
-        <button class="cb-p-btn" id="cb-sell-all">${inv.length ? `ПРОДАТЬ ВСЕ СКИНЫ (${sum.toFixed(0)} ₽)` : 'НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ'}</button>
+        <button class="cb-p-btn" id="cb-sell-all">${inv.length ? `ПРОДАТЬ ВСЕ СКИНЫ (${fmtNum(sum, 0)} ₽)` : 'НЕТ ПРЕДМЕТОВ ДЛЯ ПРОДАЖИ'}</button>
       </div>
       <div class="cb-p-items" id="cb-p-items"></div>
     `;
@@ -328,7 +335,7 @@
         const d = document.createElement('div');
         d.className = 'cb-p-item';
         d.innerHTML = `
-          <div style="color:#f97316;font-weight:700;font-size:13px;">${it.price} ₽</div>
+          <div style="color:#f97316;font-weight:700;font-size:13px;">${fmtNum(it.price)} ₽</div>
           <div style="text-align:center;margin:10px 0;"><img src="${fixImg(it.img)}" style="width:175px;height:120px;object-fit:contain;" /></div>
           <div style="font-size:12px;font-weight:600;">${it.name}</div>
           <div class="cb-p-acts">
@@ -437,8 +444,8 @@
         <span>раз</span>
       </div>
       <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;">
-        <button id="cb-spin-go" class="cb-3d cb-3d-orange" style="padding:13px 28px;font-size:13px;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${basePrice} ₽</button>
-        <button id="cb-spin-fast" class="cb-3d cb-3d-dark" style="padding:13px 28px;font-size:13px;text-transform:uppercase;border:1px solid rgba(249,115,22,0.5);">⚡ БЫСТРО ЗА ${basePrice} ₽</button>
+        <button id="cb-spin-go" class="cb-3d cb-3d-orange" style="padding:13px 28px;font-size:13px;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${fmtNum(basePrice)} ₽</button>
+        <button id="cb-spin-fast" class="cb-3d cb-3d-dark" style="padding:13px 28px;font-size:13px;text-transform:uppercase;border:1px solid rgba(249,115,22,0.5);">⚡ БЫСТРО ЗА ${fmtNum(basePrice)} ₽</button>
       </div>
       <div id="cb-drop-modal" class="cb-glass" style="display:none;margin:18px auto 0;max-width:720px;padding:20px;text-align:center;">
         <div id="cb-drops-grid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:16px;"></div>
@@ -455,8 +462,8 @@
 
     function updatePriceBtns() {
       const total = basePrice * openCount;
-      btnGo.textContent = `📦 ОТКРЫТЬ ЗА ${total} ₽`;
-      btnFast.textContent = `⚡ БЫСТРО ЗА ${total} ₽`;
+      btnGo.textContent = `📦 ОТКРЫТЬ ЗА ${fmtNum(total)} ₽`;
+      btnFast.textContent = `⚡ БЫСТРО ЗА ${fmtNum(total)} ₽`;
       cntWrap.querySelectorAll('button').forEach((b) => {
         const active = Number(b.textContent) === openCount;
         b.style.borderColor = active ? '#f97316' : 'transparent';
@@ -495,7 +502,7 @@
         const rarCol = it.price >= basePrice * 3 ? '#ef4444' : (it.price >= basePrice ? '#a855f7' : '#3b82f6');
         const tile = document.createElement('div');
         tile.style.cssText = `flex:0 0 142px;height:132px;margin:0 6px;background:linear-gradient(170deg,#232938,#131722);border-radius:10px;border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid ${rarCol};box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;transition:transform 0.28s, box-shadow 0.28s, border-color 0.28s;`;
-        tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#fb923c;font-weight:700;">${it.price} ₽</div>`;
+        tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#fb923c;font-weight:700;">${fmtNum(it.price)} ₽</div>`;
         trackEl.appendChild(tile);
       }
       return winItem;
@@ -529,10 +536,10 @@
           <div class="cb-drop-card" style="width:154px;padding:10px;">
             <img src="${d.img}" style="width:124px;height:90px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));" />
             <div style="font-size:11px;font-weight:700;margin-top:6px;">${d.name}</div>
-            <div style="color:#fb923c;font-weight:800;font-size:12px;margin-top:2px;">${d.price} ₽</div>
+            <div style="color:#fb923c;font-weight:800;font-size:12px;margin-top:2px;">${fmtNum(d.price)} ₽</div>
           </div>`).join('');
         const sellSum = Math.round(drops.reduce((s, d) => s + d.price, 0) * 100) / 100;
-        document.getElementById('cb-d-sell').textContent = `💰 Продать (${sellSum.toFixed(2)} ₽)`;
+        document.getElementById('cb-d-sell').textContent = `💰 Продать (${fmtNum(sellSum, 2)} ₽)`;
         modal.style.display = 'block';
       }
 
@@ -780,7 +787,7 @@
                 <div style="font-size:12px;color:#94a3b8;">${myItems.length === 1 ? myItems[0].name.split('|')[0].trim() : (myItems.length > 1 ? `Выбрано: ${myItems.length} шт.` : '—')}</div>
                 <div style="font-size:14px;font-weight:700;color:#fff;">${myItems.length === 1 ? (myItems[0].name.split('|')[1] || '').trim() : ''}</div>
               </div>
-              <b id="up-my-total" style="color:#f97316;font-size:16px;">${myTotal.toFixed(2)} ₽</b>
+              <b id="up-my-total" style="color:#f97316;font-size:16px;">${fmtNum(myTotal, 2)} ₽</b>
             </div>
           </div>
           <div class="up-wheel-wrap" style="padding:18px 28px;">
@@ -805,7 +812,7 @@
                 <div style="font-size:12px;color:#94a3b8;">${selTarget ? selTarget.name.split('|')[0].trim() : '—'}</div>
                 <div style="font-size:14px;font-weight:700;color:#fff;">${selTarget ? (selTarget.name.split('|')[1] || '').trim() : ''}</div>
               </div>
-              <b style="color:#f97316;font-size:16px;">${selTarget ? selTarget.price.toFixed(2) : '0.00'} ₽</b>
+              <b style="color:#f97316;font-size:16px;">${selTarget ? fmtNum(selTarget.price, 2) : '0.00'} ₽</b>
             </div>
           </div>
         </div>
@@ -813,8 +820,8 @@
           <div style="display:flex;align-items:center;gap:10px;background:#1a1e28;border:1px solid #262c3a;padding:8px 14px;border-radius:6px;">
             <span style="font-size:12px;color:#94a3b8;">Добавить баланс:</span>
             <input id="up-bal-sl" type="range" min="0" max="${maxAdd}" value="${addBal}" style="accent-color:#f97316;" />
-            <b id="up-bal-val" style="color:#f97316;font-size:13px;">${addBal} ₽</b>
-            <span style="font-size:11px;color:#64748b;">(макс. ${maxAdd} ₽)</span>
+            <b id="up-bal-val" style="color:#f97316;font-size:13px;">${fmtNum(addBal)} ₽</b>
+            <span style="font-size:11px;color:#64748b;">(макс. ${fmtNum(maxAdd)} ₽)</span>
           </div>
           <div class="up-mults">
             <button class="up-mbtn" data-mult="2">x2</button>
@@ -859,8 +866,8 @@
           addBal = Number(e.target.value);
           const tot = myItemsSum + addBal;
           const ch = tot > 0 && selTarget ? Math.min(85, Math.max(1, (tot / selTarget.price) * 90)) : 0;
-          document.getElementById('up-bal-val').textContent = addBal + ' ₽';
-          document.getElementById('up-my-total').textContent = tot.toFixed(2) + ' ₽';
+          document.getElementById('up-bal-val').textContent = fmtNum(addBal) + ' ₽';
+          document.getElementById('up-my-total').textContent = fmtNum(tot, 2) + ' ₽';
           document.getElementById('up-ch-num').textContent = ch.toFixed(2) + '%';
           document.getElementById('up-go').disabled = ch <= 0;
           updateWheelAnim(ch * 1.8);
@@ -907,7 +914,7 @@
       inv.forEach((it, idx) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selMyIdxs.has(idx) ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${fmtNum(it.price)} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => {
           if (spinning) return;
           if (selMyIdxs.has(idx)) selMyIdxs.delete(idx);
@@ -941,7 +948,7 @@
       availTargets.forEach((it) => {
         const d = document.createElement('div');
         d.className = 'up-card' + (selTarget && selTarget.name === it.name ? ' sel' : '');
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${fmtNum(it.price)} ₽</div><img src="${fixImg(it.img)}" style="width:130px;height:90px;object-fit:contain;" /><div style="font-size:10px;">${it.name}</div>`;
         d.onclick = () => { if (!spinning) { selTarget = it; render(); } };
         tgGrid.appendChild(d);
       });
@@ -991,7 +998,7 @@
           addBal = 0;
           if (win && targetItem) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(targetItem); }
           else playLose();
-          showToast(win && targetItem ? `🎉 Успех! Выпал ${targetItem.name} (${targetItem.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
+          showToast(win && targetItem ? `🎉 Успех! Выпал ${targetItem.name} (${fmtNum(targetItem.price)} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
         }, (anim.dur * 1000) + 150);
       };
@@ -1022,7 +1029,7 @@
       const el = document.createElement('div');
       el.className = 'cb-ld-card';
       el.style.background = bg;
-      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:122px;height:84px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (it.price + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:96px;height:66px;object-fit:contain;" /></div>`;
+      el.innerHTML = `<img src="${fixImg(it.img)}" style="width:122px;height:84px;object-fit:contain;margin:0 auto 4px;display:block;" /><div style="font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${w}</div><div style="font-size:11px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s || (fmtNum(it.price) + ' ₽')}</div><div class="cb-ld-ov"><div style="font-size:12px;font-weight:700;color:#fff;">${w}</div><div style="font-size:11px;color:#e9d5ff;margin-bottom:4px;">${s}</div><div style="font-size:12px;font-weight:800;color:#fde047;margin-bottom:4px;">${fmtNum(it.price)} ₽</div><img src="${fixImg(it.img)}" style="width:96px;height:66px;object-fit:contain;" /></div>`;
       box.insertBefore(el, box.children[1] || null);
       while (box.children.length > 17) box.lastElementChild.remove();
     }
@@ -1104,7 +1111,7 @@
         if (entry) {
           return `<div class="ct-slot filled" data-rm="${entry.idx}" title="Убрать" style="background:linear-gradient(170deg,#212738,#121621);border:1px solid rgba(249,115,22,0.55);border-radius:8px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:pointer;position:relative;">
             <img src="${fixImg(entry.item.img)}" style="width:68px;height:48px;object-fit:contain;" />
-            <div style="font-size:10px;color:#fb923c;font-weight:700;">${entry.item.price} ₽</div>
+            <div style="font-size:10px;color:#fb923c;font-weight:700;">${fmtNum(entry.item.price)} ₽</div>
           </div>`;
         }
         return `<div class="ct-slot" style="background:rgba(15,19,28,0.85);border:1px solid #222838;border-radius:8px;height:86px;display:grid;place-items:center;">
@@ -1112,7 +1119,7 @@
         </div>`;
       }).join('');
 
-      const targetOpts = `<option value="">🔀 СЛУЧАЙНАЯ</option>` + pool.map((p) => `<option value="${p.name}" ${targetName === p.name ? 'selected' : ''}>${p.name} (${p.price} ₽)</option>`).join('');
+      const targetOpts = `<option value="">🔀 СЛУЧАЙНАЯ</option>` + pool.map((p) => `<option value="${p.name}" ${targetName === p.name ? 'selected' : ''}>${p.name} (${fmtNum(p.price)} ₽)</option>`).join('');
 
       wrap.innerHTML = `
         <style>
@@ -1130,25 +1137,25 @@
         <div class="ct-bar">
           <div style="display:flex;align-items:center;gap:8px;">
             <span style="color:#94a3b8;">💼 Ваш баланс:</span>
-            <b style="color:#fff;">${getBal().toFixed(2)} ₽</b>
+            <b style="color:#fff;">${fmtNum(getBal(), 2)} ₽</b>
             <button id="ct-add-bal-btn" class="cb-3d cb-3d-orange" style="width:22px;height:22px;border-radius:50%;padding:0;font-size:14px;line-height:1;">+</button>
           </div>
           <div id="ct-status-mid" style="font-size:12px;letter-spacing:0.4px;"></div>
-          <div><span style="color:#94a3b8;">СУММА КОНТРАКТА:</span> <b style="color:#fff;">${sum.toFixed(2)} ₽</b></div>
+          <div><span style="color:#94a3b8;">СУММА КОНТРАКТА:</span> <b style="color:#fff;">${fmtNum(sum, 2)} ₽</b></div>
         </div>
         <div class="ct-cols">
           <div class="cb-glass" style="padding:16px;">
-            <div style="font-size:13px;font-weight:800;">МОИ ПРЕДМЕТЫ <span style="color:#94a3b8;font-weight:600;">(${inv.length} шт на ${invTotal.toFixed(2)} ₽)</span></div>
+            <div style="font-size:13px;font-weight:800;">МОИ ПРЕДМЕТЫ <span style="color:#94a3b8;font-weight:600;">(${inv.length} шт на ${fmtNum(invTotal, 2)} ₽)</span></div>
             <div id="ct-grid" class="ct-inv-grid"></div>
           </div>
           <div class="cb-glass" style="padding:18px;text-align:center;">
             <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px;font-size:12px;color:#94a3b8;">
               <span>Использовать баланс:</span>
               <input id="ct-bal-sl" type="range" min="0" max="${maxBal}" value="${addBal}" style="flex:1;accent-color:#f97316;cursor:pointer;" />
-              <b id="ct-bal-val" style="color:#fff;min-width:64px;text-align:right;">${addBal.toFixed(2)} ₽</b>
+              <b id="ct-bal-val" style="color:#fff;min-width:64px;text-align:right;">${fmtNum(addBal, 2)} ₽</b>
             </div>
             <div style="font-size:13px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">ВЫ ПОЛУЧИТЕ ПРЕДМЕТ</div>
-            <div style="font-size:14px;font-weight:800;margin-bottom:12px;">ОТ <span style="color:#fb923c;">${minOut} ₽</span> ДО <span style="color:#fb923c;">${maxOut} ₽</span></div>
+            <div style="font-size:14px;font-weight:800;margin-bottom:12px;">ОТ <span style="color:#fb923c;">${fmtNum(minOut)} ₽</span> ДО <span style="color:#fb923c;">${fmtNum(maxOut)} ₽</span></div>
             <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
               <span style="font-size:12px;color:#94a3b8;">Цель:</span>
               <select id="ct-target" class="cb-in" style="width:210px;padding:7px 10px;font-size:12px;">${targetOpts}</select>
@@ -1188,7 +1195,7 @@
         const d = document.createElement('div');
         d.className = 'up-card' + (active ? ' sel' : '');
         d.style.cssText = 'padding:8px;text-align:center;cursor:pointer;';
-        d.innerHTML = `<div style="color:#fb923c;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:88px;height:62px;object-fit:contain;" /><div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>`;
+        d.innerHTML = `<div style="color:#fb923c;font-size:11px;font-weight:700;">${fmtNum(it.price)} ₽</div><img src="${fixImg(it.img)}" style="width:88px;height:62px;object-fit:contain;" /><div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>`;
         d.onclick = () => {
           if (selected.has(idx)) selected.delete(idx);
           else if (selected.size < 10) selected.add(idx);
@@ -1277,7 +1284,7 @@
         hasSigned = false;
         playWin();
         if (window.pushLiveDrop) window.pushLiveDrop(drop);
-        showToast(`📜 Контракт выполнен! Получен ${drop.name} (${drop.price} ₽)`);
+        showToast(`📜 Контракт выполнен! Получен ${drop.name} (${fmtNum(drop.price)} ₽)`);
         render();
       };
     }
@@ -1415,7 +1422,7 @@
           playersList = await fetch(`${SB_URL}?select=username,balance,case_boost,up_boost`, { headers: SB_HDR }).then((r) => r.json());
         } catch {}
         const opts = (Array.isArray(playersList) && playersList.length ? playersList : [{ username: 'KioMell', case_boost: 1, up_boost: 0 }])
-          .map((pl) => `<option value="${pl.username}">${pl.username} (${pl.balance ?? 1000} ₽)</option>`).join('');
+          .map((pl) => `<option value="${pl.username}">${pl.username} (${fmtNum(pl.balance ?? 1000)} ₽)</option>`).join('');
         m.innerHTML = `
           <div class="cb-glass" style="padding:22px;width:350px;color:#fff;border-color:rgba(249,115,22,0.55);">
             <h3 style="margin:0 0 14px;font-size:18px;">👑 Админ-панель (БД)</h3>
