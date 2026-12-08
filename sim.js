@@ -149,7 +149,7 @@
     if (!box) {
       box = document.createElement('div');
       box.id = 'cb-toast';
-      box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:8px;font-weight:700;font-size:14px;color:#fff;background:#1a1e28;box-shadow:0 8px 24px rgba(0,0,0,0.6);transition:opacity 0.3s;pointer-events:none;';
+      box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;padding:12px 22px;border-radius:12px;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(160deg,rgba(30,36,52,0.96),rgba(15,19,28,0.98));box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 14px 32px rgba(0,0,0,0.65);backdrop-filter:blur(12px);transition:opacity 0.3s;pointer-events:none;';
       document.body.appendChild(box);
     }
     box.style.border = `1px solid ${type === 'err' ? '#ef4444' : '#22c55e'}`;
@@ -403,13 +403,13 @@
         <span>раз</span>
       </div>
       <div style="display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;">
-        <button id="cb-spin-go" style="background:#1a1e28;color:#fff;border:1px solid #f97316;padding:12px 26px;border-radius:4px;font-weight:700;font-size:13px;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${basePrice} ₽</button>
-        <button id="cb-spin-fast" style="background:#1a1e28;color:#fff;border:1px solid #f97316;padding:12px 26px;border-radius:4px;font-weight:700;font-size:13px;letter-spacing:0.5px;cursor:pointer;text-transform:uppercase;">⚡ БЫСТРО ЗА ${basePrice} ₽</button>
+        <button id="cb-spin-go" class="cb-3d cb-3d-orange" style="padding:13px 28px;font-size:13px;text-transform:uppercase;">📦 ОТКРЫТЬ ЗА ${basePrice} ₽</button>
+        <button id="cb-spin-fast" class="cb-3d cb-3d-dark" style="padding:13px 28px;font-size:13px;text-transform:uppercase;border:1px solid rgba(249,115,22,0.5);">⚡ БЫСТРО ЗА ${basePrice} ₽</button>
       </div>
-      <div id="cb-drop-modal" style="display:none;margin:16px auto 0;max-width:680px;background:#1a1e28;border:1px solid #f97316;border-radius:8px;padding:16px;text-align:center;">
-        <div id="cb-drops-grid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:12px;"></div>
-        <button id="cb-d-keep" style="background:#22c55e;color:#052e16;border:none;padding:8px 16px;border-radius:4px;font-weight:700;cursor:pointer;margin-right:8px;">В инвентарь</button>
-        <button id="cb-d-sell" style="background:#262c3a;color:#fff;border:none;padding:8px 16px;border-radius:4px;font-weight:700;cursor:pointer;">Продать всё</button>
+      <div id="cb-drop-modal" class="cb-glass" style="display:none;margin:18px auto 0;max-width:720px;padding:20px;text-align:center;">
+        <div id="cb-drops-grid" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:16px;"></div>
+        <button id="cb-d-keep" class="cb-3d cb-3d-green" style="padding:10px 20px;margin-right:10px;font-size:13px;">✓ В инвентарь</button>
+        <button id="cb-d-sell" class="cb-3d cb-3d-dark" style="padding:10px 20px;font-size:13px;">💰 Продать всё</button>
       </div>
     `;
     if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(box, anchor);
@@ -454,7 +454,7 @@
         const it = (i === winIdx && forcedWin) ? forcedWin : items[Math.floor(Math.random() * items.length)];
         if (i === winIdx) winItem = it;
         const tile = document.createElement('div');
-        tile.style.cssText = 'flex:0 0 140px;height:132px;margin:0 5px;background:#1a1e28;border-radius:6px;border-bottom:3px solid #f97316;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
+        tile.style.cssText = 'flex:0 0 142px;height:132px;margin:0 6px;background:linear-gradient(170deg,#232938,#131722);border-radius:10px;border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid #f97316;box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
         tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
         track.appendChild(tile);
       }
@@ -507,10 +507,10 @@
 
         const dg = document.getElementById('cb-drops-grid');
         dg.innerHTML = drops.map((d) => `
-          <div style="width:148px;background:#12151c;border:1px solid #262c3a;border-radius:6px;padding:8px;">
-            <img src="${d.img}" style="width:124px;height:90px;object-fit:contain;" />
-            <div style="font-size:11px;font-weight:700;margin-top:4px;">${d.name}</div>
-            <div style="color:#f97316;font-weight:700;font-size:12px;">${d.price} ₽</div>
+          <div class="cb-drop-card" style="width:154px;padding:10px;">
+            <img src="${d.img}" style="width:124px;height:90px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5));" />
+            <div style="font-size:11px;font-weight:700;margin-top:6px;">${d.name}</div>
+            <div style="color:#fb923c;font-weight:800;font-size:12px;margin-top:2px;">${d.price} ₽</div>
           </div>`).join('');
         const sellSum = drops.reduce((s, d) => s + d.price, 0);
         document.getElementById('cb-d-sell').textContent = `Продать (${sellSum} ₽)`;
@@ -921,10 +921,10 @@
     if (!col) return;
     const host = col.parentElement || document.body;
     const pool = [
-      { name: 'AWP | Фобос', price: 180, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
-      { name: 'AWP | Боец', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
-      { name: 'AWP | Красная линия', price: 1450, img: './_external/cdn6.gamecontent.io/images/skin/247/middle-5c793b20c5bf9.png' },
-      { name: 'AWP | Азимов', price: 3200, img: './_external/cdn6.gamecontent.io/images/skin/4687/middle-5c7940182054b.png' },
+      { name: 'AWP | Фобос', price: 145, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Элитное снаряжение', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/1872/middle-5c793d9da2639.png' },
+      { name: 'AWP | Красная линия', price: 2895, img: './_external/cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png' },
+      { name: 'AWP | Азимов', price: 5300, img: './_external/cdn6.gamecontent.io/images/skin/496/middle-674877620a8d7.png' },
       { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
       { name: '★ Штык-нож | Ультрафиолет', price: 10124, img: './_external/cdn6.gamecontent.io/images/skin/1005/middle-5c793cb2a26b3.png' },
       { name: '★ Нож-бабочка | Городская маскировка', price: 30780, img: './_external/cdn6.gamecontent.io/images/skin/783/middle-5c793c4c869c2.png' },
@@ -945,14 +945,14 @@
       const maxOut = Math.round(sum * 3.0);
 
       wrap.innerHTML = `
-        <div style="background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:18px;text-align:center;margin-bottom:18px;">
+        <div class="cb-glass" style="padding:22px;text-align:center;margin-bottom:18px;">
           <h2 style="margin:0 0 8px;">📜 КОНТРАКТЫ (${selArr.length} / 10)</h2>
-          <div style="color:#94a3b8;font-size:13px;margin-bottom:12px;">Сумма: <b style="color:#f97316;">${sum.toFixed(0)} ₽</b> · Возможный дроп: <b>${minOut} — ${maxOut} ₽</b></div>
-          <button id="ct-sign" ${selArr.length < 3 ? 'disabled' : ''} style="background:#f97316;color:#fff;border:none;padding:12px 28px;border-radius:6px;font-weight:800;cursor:pointer;opacity:${selArr.length < 3 ? 0.5 : 1};">ПОДПИСАТЬ КОНТРАКТ</button>
+          <div style="color:#94a3b8;font-size:13px;margin-bottom:14px;">Сумма: <b style="color:#fb923c;">${sum.toFixed(0)} ₽</b> · Возможный дроп: <b>${minOut} — ${maxOut} ₽</b></div>
+          <button id="ct-sign" ${selArr.length < 3 ? 'disabled' : ''} class="cb-3d cb-3d-orange" style="padding:12px 30px;font-size:13px;opacity:${selArr.length < 3 ? 0.5 : 1};">ПОДПИСАТЬ КОНТРАКТ</button>
         </div>
-        <div style="background:#1a1e28;border:1px solid #262c3a;border-radius:10px;padding:14px;">
-          <div style="font-weight:700;margin-bottom:10px;">Мои предметы (${inv.length}) — выбери от 3 до 10:</div>
-          <div id="ct-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;"></div>
+        <div class="cb-glass" style="padding:16px;">
+          <div style="font-weight:700;margin-bottom:12px;">Мои предметы (${inv.length}) — выбери от 3 до 10:</div>
+          <div id="ct-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;"></div>
         </div>
       `;
 
@@ -1001,8 +1001,9 @@
     if (document.getElementById('cb-sound-btn')) return;
     const b = document.createElement('button');
     b.id = 'cb-sound-btn';
+    b.className = 'cb-3d cb-3d-dark';
     b.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
-    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;';
+    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;padding:8px 14px;font-size:12px;';
     b.onclick = () => {
       soundOn = !soundOn;
       localStorage.setItem('cb_sound', soundOn ? '1' : '0');
@@ -1053,10 +1054,10 @@
     }
 
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:8px;';
+    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:10px;';
     wrap.innerHTML = `
-      ${isAdmin ? '<button id="cb-adm-btn" style="background:#f97316;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">👑 Админ</button>' : ''}
-      <button id="cb-auth-btn" style="background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
+      ${isAdmin ? '<button id="cb-adm-btn" class="cb-3d cb-3d-orange" style="padding:8px 14px;font-size:12px;">👑 Админ</button>' : ''}
+      <button id="cb-auth-btn" class="cb-3d cb-3d-dark" style="padding:8px 14px;font-size:12px;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
     `;
     document.body.appendChild(wrap);
 
@@ -1066,14 +1067,14 @@
       m.id = 'cb-auth-modal';
       m.style.cssText = 'position:fixed;inset:0;background:rgba(10,12,18,0.92);backdrop-filter:blur(6px);z-index:999999;display:grid;place-items:center;';
       m.innerHTML = `
-        <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:22px;width:310px;color:#fff;box-shadow:0 16px 40px rgba(0,0,0,0.6);">
-          <h3 style="margin:0 0 6px;">Вход / Регистрация</h3>
-          <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Введи логин и пароль. Новый логин зарегистрируется автоматически.</div>
-          <input id="cb-l-in" placeholder="Логин" style="width:100%;padding:9px;margin-bottom:8px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
-          <input id="cb-p-in" type="password" placeholder="Пароль" style="width:100%;padding:9px;margin-bottom:14px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;box-sizing:border-box;" />
-          <div style="display:flex;gap:8px;">
-            <button id="cb-l-go" style="flex:1;background:#f97316;color:#fff;border:none;padding:10px;border-radius:6px;font-weight:700;cursor:pointer;">Войти / Создать</button>
-            ${required ? '' : '<button id="cb-l-cl" style="background:#262c3a;color:#fff;border:none;padding:10px 12px;border-radius:6px;cursor:pointer;">✕</button>'}
+        <div class="cb-glass" style="padding:24px;width:320px;color:#fff;border-color:rgba(249,115,22,0.55);">
+          <h3 style="margin:0 0 6px;font-size:18px;">🔐 Вход / Регистрация</h3>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:16px;">Введи логин и пароль. Новый логин зарегистрируется автоматически.</div>
+          <input id="cb-l-in" class="cb-in" placeholder="Логин" style="margin-bottom:10px;" />
+          <input id="cb-p-in" class="cb-in" type="password" placeholder="Пароль" style="margin-bottom:16px;" />
+          <div style="display:flex;gap:10px;">
+            <button id="cb-l-go" class="cb-3d cb-3d-orange" style="flex:1;padding:11px;font-size:13px;">Войти / Создать</button>
+            ${required ? '' : '<button id="cb-l-cl" class="cb-3d cb-3d-dark" style="padding:11px 14px;">✕</button>'}
           </div>
         </div>`;
       document.body.appendChild(m);
@@ -1132,28 +1133,28 @@
         const opts = (Array.isArray(playersList) && playersList.length ? playersList : [{ username: 'KioMell', case_boost: 1, up_boost: 0 }])
           .map((pl) => `<option value="${pl.username}">${pl.username} (${pl.balance ?? 1000} ₽)</option>`).join('');
         m.innerHTML = `
-          <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:340px;color:#fff;">
-            <h3 style="margin:0 0 12px;">👑 Админ-панель (БД)</h3>
+          <div class="cb-glass" style="padding:22px;width:350px;color:#fff;border-color:rgba(249,115,22,0.55);">
+            <h3 style="margin:0 0 14px;font-size:18px;">👑 Админ-панель (БД)</h3>
             <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Игрок:</div>
-            <select id="adm-user" style="width:100%;padding:8px;margin-bottom:10px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">${opts}</select>
+            <select id="adm-user" class="cb-in" style="margin-bottom:10px;">${opts}</select>
             <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка кейсов:</div>
-            <select id="adm-cb" style="width:100%;padding:8px;margin-bottom:10px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
+            <select id="adm-cb" class="cb-in" style="margin-bottom:10px;">
               <option value="1">1x (обычная)</option>
               <option value="5">5x (высокая)</option>
               <option value="25">25x (жирная)</option>
               <option value="100">100x (только топ дроп)</option>
             </select>
             <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка апгрейда:</div>
-            <select id="adm-ub" style="width:100%;padding:8px;margin-bottom:12px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
+            <select id="adm-ub" class="cb-in" style="margin-bottom:16px;">
               <option value="0">+0% (честно)</option>
               <option value="25">+25% к шансу</option>
               <option value="50">+50% к шансу</option>
               <option value="100">100% победа</option>
             </select>
             <div style="display:flex;gap:8px;">
-              <button id="adm-bal" style="flex:1;background:#22c55e;color:#052e16;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">+10 000 ₽</button>
-              <button id="adm-save" style="flex:1;background:#f97316;color:#fff;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">Сохранить</button>
-              <button id="adm-cl" style="background:#262c3a;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">✕</button>
+              <button id="adm-bal" class="cb-3d cb-3d-green" style="flex:1;padding:10px;font-size:12px;">+10 000 ₽</button>
+              <button id="adm-save" class="cb-3d cb-3d-orange" style="flex:1;padding:10px;font-size:12px;">Сохранить</button>
+              <button id="adm-cl" class="cb-3d cb-3d-dark" style="padding:10px 14px;font-size:12px;">✕</button>
             </div>
           </div>`;
         document.body.appendChild(m);
@@ -1182,8 +1183,47 @@
     }
   }
 
+  function inject3DTheme() {
+    if (document.getElementById('cb-3d-theme')) return;
+    const st = document.createElement('style');
+    st.id = 'cb-3d-theme';
+    st.textContent = `
+      @keyframes cbPopIn { from { opacity:0; transform:scale(0.92) translateY(10px); } to { opacity:1; transform:scale(1) translateY(0); } }
+      .cb-3d { position:relative; border:none; border-radius:10px; font-weight:800; letter-spacing:0.35px; cursor:pointer; transition:transform 0.14s cubic-bezier(0.22,1,0.36,1), box-shadow 0.14s, filter 0.14s; user-select:none; }
+      .cb-3d:disabled { opacity:0.5; cursor:not-allowed; }
+      .cb-3d-orange { background:linear-gradient(180deg,#fb923c 0%,#f97316 55%,#ea580c 100%); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,0.38), 0 5px 0 #9a3412, 0 10px 22px rgba(249,115,22,0.38); }
+      .cb-3d-orange:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.07); box-shadow:inset 0 1px 0 rgba(255,255,255,0.48), 0 7px 0 #9a3412, 0 14px 28px rgba(249,115,22,0.52); }
+      .cb-3d-orange:active:not(:disabled) { transform:translateY(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 0 #9a3412, 0 4px 10px rgba(249,115,22,0.3); }
+      .cb-3d-green { background:linear-gradient(180deg,#4ade80 0%,#22c55e 55%,#16a34a 100%); color:#052e16; box-shadow:inset 0 1px 0 rgba(255,255,255,0.45), 0 5px 0 #15803d, 0 10px 22px rgba(34,197,94,0.34); }
+      .cb-3d-green:hover:not(:disabled) { transform:translateY(-2px); filter:brightness(1.06); box-shadow:inset 0 1px 0 rgba(255,255,255,0.55), 0 7px 0 #15803d, 0 14px 26px rgba(34,197,94,0.45); }
+      .cb-3d-green:active:not(:disabled) { transform:translateY(3px); box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 2px 0 #15803d; }
+      .cb-3d-dark { background:linear-gradient(180deg,#283042 0%,#181d29 100%); color:#e2e8f0; border:1px solid rgba(255,255,255,0.12); box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 0 #0c0f16, 0 8px 18px rgba(0,0,0,0.48); }
+      .cb-3d-dark:hover:not(:disabled) { transform:translateY(-2px); border-color:rgba(249,115,22,0.6); color:#fff; box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 0 #0c0f16, 0 12px 24px rgba(0,0,0,0.55); }
+      .cb-3d-dark:active:not(:disabled) { transform:translateY(2px); box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 2px 0 #0c0f16; }
+      .cb-glass { background:linear-gradient(160deg,rgba(30,36,52,0.94),rgba(15,19,28,0.97)); border:1px solid rgba(255,255,255,0.1); border-radius:14px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.14), 0 20px 48px rgba(0,0,0,0.65); backdrop-filter:blur(14px); animation:cbPopIn 0.22s cubic-bezier(0.22,1,0.36,1); }
+      .cb-in { width:100%; padding:10px 12px; background:#0f131c; border:1px solid #2a3245; color:#fff; border-radius:8px; box-sizing:border-box; box-shadow:inset 0 2px 6px rgba(0,0,0,0.55); outline:none; transition:border-color 0.15s, box-shadow 0.15s; }
+      .cb-in:focus { border-color:#f97316; box-shadow:inset 0 2px 6px rgba(0,0,0,0.55), 0 0 0 3px rgba(249,115,22,0.28); }
+      .cb-drop-card { background:linear-gradient(170deg,#212738,#121621); border:1px solid rgba(255,255,255,0.1); border-bottom:3px solid #f97316; border-radius:10px; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 8px 20px rgba(0,0,0,0.48); transition:transform 0.18s; }
+      .cb-drop-card:hover { transform:translateY(-4px) scale(1.03); }
+      #cb-roulette-box { background:linear-gradient(180deg,#0c0f17,#141926,#0c0f17)!important; border:1px solid rgba(255,255,255,0.1)!important; border-radius:14px!important; box-shadow:inset 0 10px 28px rgba(0,0,0,0.85), inset 0 -10px 24px rgba(0,0,0,0.75), 0 16px 40px rgba(0,0,0,0.6)!important; }
+      .up-slot, .up-box, .cb-p-card { background:linear-gradient(165deg,rgba(30,36,52,0.95),rgba(17,21,31,0.98))!important; border:1px solid rgba(255,255,255,0.09)!important; border-radius:12px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 12px 28px rgba(0,0,0,0.48)!important; }
+      .up-card, .cb-p-item { background:linear-gradient(170deg,#1b202e,#11151e)!important; border:1px solid rgba(255,255,255,0.08)!important; border-radius:10px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.1), 0 6px 14px rgba(0,0,0,0.38)!important; transition:transform 0.16s, border-color 0.16s, box-shadow 0.16s!important; }
+      .up-card:hover, .cb-p-item:hover { transform:translateY(-3px); border-color:rgba(249,115,22,0.55)!important; }
+      .up-card.sel { border-color:#f97316!important; box-shadow:0 0 0 2px rgba(249,115,22,0.55), 0 8px 20px rgba(249,115,22,0.28)!important; }
+      .up-go { background:linear-gradient(180deg,#fb923c 0%,#f97316 55%,#ea580c 100%)!important; border-radius:10px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.38), 0 5px 0 #9a3412, 0 10px 24px rgba(249,115,22,0.42)!important; transition:transform 0.14s, box-shadow 0.14s!important; }
+      .up-go:hover:not(:disabled) { transform:translateY(-2px); box-shadow:inset 0 1px 0 rgba(255,255,255,0.48), 0 7px 0 #9a3412, 0 14px 28px rgba(249,115,22,0.55)!important; }
+      .up-go:active:not(:disabled) { transform:translateY(3px); box-shadow:0 2px 0 #9a3412!important; }
+      .up-mbtn, .cb-p-btn, .cb-p-act { background:linear-gradient(180deg,#252c3d,#171c27)!important; border:1px solid rgba(255,255,255,0.1)!important; border-radius:8px!important; box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 3px 0 #0c0f16!important; transition:transform 0.12s, border-color 0.12s!important; }
+      .up-mbtn:hover, .cb-p-btn:hover, .cb-p-act:hover { transform:translateY(-1px); border-color:#f97316!important; }
+      .up-mbtn:active, .cb-p-btn:active, .cb-p-act:active { transform:translateY(2px); box-shadow:0 1px 0 #0c0f16!important; }
+      .up-wheel { box-shadow:0 0 36px rgba(0,0,0,0.75), inset 0 4px 12px rgba(255,255,255,0.15)!important; }
+    `;
+    document.head.appendChild(st);
+  }
+
   window.CBSim = { getBal, setBal };
   async function init() {
+    inject3DTheme();
     const curUser = localStorage.getItem('cb_user');
     if (curUser) {
       try {
