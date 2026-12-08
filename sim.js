@@ -604,6 +604,47 @@
       rWrap.style.display = 'none';
       heroBox.style.display = 'block';
     };
+
+    const sortBox = document.querySelector('.case-assets .sort');
+    const sortWrapper = document.querySelector('.case-assets .wrapper');
+    if (sortBox && sortWrapper) {
+      const curBtn = sortBox.querySelector('button.current');
+      const opts = sortBox.querySelector('ul.options');
+      const curSpan = curBtn ? curBtn.querySelector('span') : null;
+      const setOpen = (open) => {
+        sortBox.classList.toggle('open', open);
+        if (curBtn) curBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (opts) opts.style.display = open ? 'block' : '';
+      };
+      if (curBtn && opts) {
+        curBtn.onclick = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          setOpen(!sortBox.classList.contains('open'));
+        };
+        document.addEventListener('click', (e) => {
+          if (!sortBox.contains(e.target)) setOpen(false);
+        });
+        opts.querySelectorAll('li[data-sort]').forEach((li) => {
+          li.onclick = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const mode = li.getAttribute('data-sort');
+            opts.querySelectorAll('li').forEach((x) => x.classList.remove('active'));
+            li.classList.add('active');
+            if (curSpan) curSpan.textContent = li.textContent.trim();
+            const units = Array.from(sortWrapper.querySelectorAll(':scope > .unit'));
+            units.sort((a, b) => {
+              if (mode === '1') return parseFloat(a.getAttribute('data-price') || 0) - parseFloat(b.getAttribute('data-price') || 0);
+              if (mode === '2') return parseFloat(b.getAttribute('data-price') || 0) - parseFloat(a.getAttribute('data-price') || 0);
+              return Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0);
+            });
+            units.forEach((u) => sortWrapper.appendChild(u));
+            setOpen(false);
+          };
+        });
+      }
+    }
   }
 
   function initUpgradeApp() {
