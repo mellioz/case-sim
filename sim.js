@@ -336,12 +336,17 @@
   async function initCasePage() {
     if (!location.pathname.includes('/case/')) return;
     const items = [];
-    document.querySelectorAll('img[src*="/images/skin/"]').forEach((img) => {
-      const card = img.closest('div, a, li') || img.parentElement;
-      const text = (card ? card.innerText : '').replace(/\u00A0/g, ' ').trim();
-      const priceM = text.match(/(\d[\d\s]*(?:[.,]\d+)?)/);
-      const price = priceM ? parseFloat(priceM[1].replace(/\s+/g, '').replace(',', '.')) : 100;
-      const name = (img.alt || '').trim() || text.split('\n').slice(1).join(' ').trim() || 'Скин CS2';
+    document.querySelectorAll('.unit').forEach((card) => {
+      if (card.closest('#live-drops')) return;
+      const img = card.querySelector('img[src*="/images/skin/"]');
+      if (!img) return;
+      const dp = parseFloat(card.getAttribute('data-price') || '');
+      const priceEl = card.querySelector('.price');
+      const priceText = (priceEl ? priceEl.innerText : card.innerText || '').replace(/\u00A0/g, ' ').trim();
+      const priceM = priceText.match(/(\d[\d\s]*(?:[.,]\d+)?)/);
+      const price = (!isNaN(dp) && dp > 0) ? dp : (priceM ? parseFloat(priceM[1].replace(/\s+/g, '').replace(',', '.')) : 100);
+      const titleEl = card.querySelector('.unit-title');
+      const name = (img.alt || '').trim() || (titleEl ? titleEl.innerText.replace(/\s+/g, ' ').trim() : '') || 'Скин CS2';
       items.push({ name, price, img: img.getAttribute('src') });
     });
     if (!items.length) return;
@@ -355,10 +360,10 @@
     const basePrice = meta.price || 199;
     let openCount = 1;
 
-    const firstImg = document.querySelector('img[src*="/images/skin/"]');
+    const firstUnit = document.querySelector('.unit');
     const contentTitle = Array.from(document.querySelectorAll('h1,h2,h3,div,span')).find((el) => el.textContent.trim() === 'СОДЕРЖИМОЕ КЕЙСА');
     const titleParent = contentTitle ? contentTitle.closest('section, div[class]') : null;
-    const anchor = titleParent || (firstImg ? firstImg.parentElement.parentElement.parentElement : null);
+    const anchor = titleParent || (firstUnit ? firstUnit.parentElement.parentElement : null);
 
     const box = document.createElement('div');
     box.style.cssText = 'grid-column:1 / -1;width:100%;max-width:980px;margin:0 auto 24px;color:#fff;position:relative;z-index:20;text-align:center;box-sizing:border-box;padding:0 12px;';
