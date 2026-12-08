@@ -279,11 +279,15 @@
         </div>
         <div class="cb-p-col">
           <div class="cb-p-card" style="text-align:center;">
-            <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><span>НАСТРОЙКИ ⚙️</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><button id="cb-prof-settings" class="cb-3d cb-3d-dark" style="padding:5px 10px;font-size:11px;">НАСТРОЙКИ ⚙️</button></div>
             <img src="${getAvatar(localStorage.getItem('cb_user') || 'Гость')}" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262c3a;padding-top:10px;margin-top:8px;">
               <b id="cb-p-bal" style="font-size:18px;">${getBal().toFixed(2)} ₽</b>
               <button class="cb-p-btn" onclick="CBSim.setBal(CBSim.getBal()+1000)">+ ПОПОЛНИТЬ</button>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:10px;">
+              ${localStorage.getItem('cb_user') === 'KioMell' ? '<button id="cb-prof-adm" class="cb-3d cb-3d-orange" style="flex:1;padding:8px;font-size:11px;">👑 АДМИН</button>' : ''}
+              <button id="cb-prof-logout" class="cb-3d cb-3d-dark" style="flex:1;padding:8px;font-size:11px;">🚪 ВЫЙТИ</button>
             </div>
           </div>
           <div class="cb-p-card">
@@ -353,6 +357,39 @@
       setBal(getBal() + sum);
       renderProfileApp();
     };
+    const pSet = document.getElementById('cb-prof-settings');
+    if (pSet) pSet.onclick = () => {
+      const u = localStorage.getItem('cb_user') || '';
+      const m = document.createElement('div');
+      m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:99999;display:grid;place-items:center;';
+      m.innerHTML = `
+        <div class="cb-glass" style="padding:22px;width:320px;color:#fff;border-color:rgba(249,115,22,0.55);">
+          <h3 style="margin:0 0 14px;font-size:18px;">⚙️ Настройки профиля</h3>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Аккаунт: <b style="color:#fff;">${u || 'Гость'}</b></div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button id="set-snd" class="cb-3d cb-3d-dark" style="padding:10px;font-size:13px;">${soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ'}</button>
+            ${u === 'KioMell' ? '<button id="set-adm" class="cb-3d cb-3d-orange" style="padding:10px;font-size:13px;">👑 Админ-панель (БД)</button>' : ''}
+            <button id="set-out" class="cb-3d cb-3d-dark" style="padding:10px;font-size:13px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">🚪 Выйти из аккаунта</button>
+            <button id="set-cl" class="cb-3d cb-3d-dark" style="padding:9px;font-size:12px;">Закрыть</button>
+          </div>
+        </div>`;
+      document.body.appendChild(m);
+      document.getElementById('set-cl').onclick = () => m.remove();
+      document.getElementById('set-snd').onclick = (e) => {
+        soundOn = !soundOn;
+        localStorage.setItem('cb_sound', soundOn ? '1' : '0');
+        e.target.textContent = soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+        const sb = document.getElementById('cb-sound-btn');
+        if (sb) sb.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
+      };
+      const sa = document.getElementById('set-adm');
+      if (sa) sa.onclick = () => { m.remove(); if (window.CBSimOpenAdmin) window.CBSimOpenAdmin(); };
+      document.getElementById('set-out').onclick = () => { if (window.CBSimLogout) window.CBSimLogout(); };
+    };
+    const pAdm = document.getElementById('cb-prof-adm');
+    if (pAdm) pAdm.onclick = () => { if (window.CBSimOpenAdmin) window.CBSimOpenAdmin(); };
+    const pOut = document.getElementById('cb-prof-logout');
+    if (pOut) pOut.onclick = () => { if (window.CBSimLogout) window.CBSimLogout(); };
   }
 
   async function initCasePage() {
@@ -1079,14 +1116,6 @@
       });
     }
 
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:10px;';
-    wrap.innerHTML = `
-      ${isAdmin ? '<button id="cb-adm-btn" class="cb-3d cb-3d-orange" style="padding:8px 14px;font-size:12px;">👑 Админ</button>' : ''}
-      <button id="cb-auth-btn" class="cb-3d cb-3d-dark" style="padding:8px 14px;font-size:12px;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
-    `;
-    document.body.appendChild(wrap);
-
     function openAuthModal(required) {
       if (document.getElementById('cb-auth-modal')) return;
       const m = document.createElement('div');
@@ -1138,19 +1167,23 @@
 
     if (!curUser) openAuthModal(true);
 
-    document.getElementById('cb-auth-btn').onclick = () => {
+    window.CBSimLogout = () => {
       if (curUser && confirm(`Выйти из аккаунта ${curUser}?`)) {
         localStorage.removeItem('cb_user');
         location.reload();
-        return;
+      } else if (!curUser) {
+        openAuthModal(true);
       }
-      openAuthModal(!curUser);
     };
+    document.querySelectorAll('.steamLogout').forEach((el) => {
+      el.style.cursor = 'pointer';
+      el.title = 'Выйти из аккаунта';
+      el.onclick = (e) => { e.preventDefault(); window.CBSimLogout(); };
+    });
 
-    const admBtn = document.getElementById('cb-adm-btn');
-    if (admBtn) {
-      admBtn.onclick = async () => {
-        const m = document.createElement('div');
+    window.CBSimOpenAdmin = async () => {
+      if (!isAdmin) return;
+      const m = document.createElement('div');
         m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:grid;place-items:center;';
         let playersList = [];
         try {
@@ -1205,8 +1238,7 @@
           m.remove();
           showToast(`Подкрутка для ${targetU} сохранена в БД`);
         };
-      };
-    }
+    };
   }
 
   function inject3DTheme() {
