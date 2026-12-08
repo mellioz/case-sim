@@ -229,6 +229,13 @@
   }
 
   function getAvatar(name) {
+    const cur = localStorage.getItem('cb_user');
+    if (cur && name === cur) {
+      try {
+        const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{}');
+        if (st.avatar) return st.avatar;
+      } catch {}
+    }
     const u = String(name || 'G');
     const cols = ['#f97316', '#3b82f6', '#8b5cf6', '#10b981', '#ec4899', '#eab308', '#06b6d4'];
     let h = 0;
@@ -370,10 +377,19 @@
       const m = document.createElement('div');
       m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(6px);z-index:99999;display:grid;place-items:center;';
       m.innerHTML = `
-        <div class="cb-glass" style="padding:22px;width:320px;color:#fff;border-color:rgba(249,115,22,0.55);">
-          <h3 style="margin:0 0 14px;font-size:18px;">⚙️ Настройки профиля</h3>
+        <div class="cb-glass" style="padding:22px;width:340px;color:#fff;border-color:rgba(249,115,22,0.55);">
+          <h3 style="margin:0 0 12px;font-size:18px;">⚙️ Настройки профиля</h3>
           <div style="font-size:12px;color:#94a3b8;margin-bottom:14px;">Аккаунт: <b style="color:#fff;">${u || 'Гость'}</b></div>
           <div style="display:flex;flex-direction:column;gap:10px;">
+            <input id="set-ava-in" type="file" accept="image/*" style="display:none;" />
+            <div style="display:flex;gap:8px;">
+              <button id="set-ava-btn" class="cb-3d cb-3d-orange" style="flex:1;padding:10px;font-size:12px;">🖼️ Своя аватарка</button>
+              <button id="set-ava-rst" class="cb-3d cb-3d-dark" title="Сбросить аватарку" style="padding:10px 12px;font-size:12px;">↺</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="set-pass-in" type="password" class="cb-in" placeholder="Новый пароль" style="flex:1;padding:9px;font-size:12px;" />
+              <button id="set-pass-btn" class="cb-3d cb-3d-green" style="padding:9px 12px;font-size:12px;white-space:nowrap;">🔑 Сменить</button>
+            </div>
             <button id="set-snd" class="cb-3d cb-3d-dark" style="padding:10px;font-size:13px;">${soundOn ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ'}</button>
             ${u === 'KioMell' ? '<button id="set-adm" class="cb-3d cb-3d-orange" style="padding:10px;font-size:13px;">👑 Админ-панель (БД)</button>' : ''}
             <button id="set-out" class="cb-3d cb-3d-dark" style="padding:10px;font-size:13px;border-color:rgba(239,68,68,0.45);color:#fca5a5;">🚪 Выйти из аккаунта</button>
@@ -382,6 +398,44 @@
         </div>`;
       document.body.appendChild(m);
       document.getElementById('set-cl').onclick = () => m.remove();
+      const applyAva = (url) => {
+        const curSt = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
+        if (url) curSt.avatar = url; else delete curSt.avatar;
+        localStorage.setItem('cb_sim_stats', JSON.stringify(curSt));
+        syncCloud();
+        const finalAva = getAvatar(u);
+        document.querySelectorAll('#auth-block img, #mobile-menu .auth-info img').forEach((im) => { im.src = finalAva; });
+        renderProfileApp();
+      };
+      document.getElementById('set-ava-btn').onclick = () => document.getElementById('set-ava-in').click();
+      document.getElementById('set-ava-rst').onclick = () => { applyAva(null); showToast('Аватарка сброшена'); };
+      document.getElementById('set-ava-in').onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = 128; c.height = 128;
+            const ctx = c.getContext('2d');
+            const minS = Math.min(img.width, img.height);
+            ctx.drawImage(img, (img.width - minS) / 2, (img.height - minS) / 2, minS, minS, 0, 0, 128, 128);
+            applyAva(c.toDataURL('image/jpeg', 0.82));
+            showToast('Аватарка обновлена!');
+          };
+          img.src = fr.result;
+        };
+        fr.readAsDataURL(file);
+      };
+      document.getElementById('set-pass-btn').onclick = async () => {
+        const np = document.getElementById('set-pass-in').value;
+        if (!np || np.length < 3) return showToast('Пароль минимум 3 символа', 'err');
+        if (!u) return showToast('Сначала войди в аккаунт', 'err');
+        await sbPatchPlayer(u, { password: np });
+        document.getElementById('set-pass-in').value = '';
+        showToast('🔑 Пароль обновлён в БД!');
+      };
       document.getElementById('set-snd').onclick = (e) => {
         soundOn = !soundOn;
         localStorage.setItem('cb_sound', soundOn ? '1' : '0');
