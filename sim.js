@@ -307,6 +307,7 @@
           const arr = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
           const item = arr.splice(idx, 1)[0];
           localStorage.setItem('cb_sim_inv', JSON.stringify(arr));
+          syncCloud();
           if (item) setBal(getBal() + (item.price || 0));
           renderProfileApp();
         };
@@ -464,6 +465,7 @@
         const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
         inv.unshift(...drops);
         localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
+        syncCloud();
 
         const dg = document.getElementById('cb-drops-grid');
         dg.innerHTML = drops.map((d) => `
@@ -493,6 +495,7 @@
         const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
         inv.splice(0, lastDrops.length);
         localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
+        syncCloud();
         setBal(getBal() + lastDrops.reduce((s, d) => s + d.price, 0));
       }
       lastDrops = [];
@@ -820,6 +823,7 @@
           const arr = getInv().filter((_, idx) => !selMyIdxs.has(idx));
           if (win) arr.unshift({ ...selTarget });
           localStorage.setItem('cb_sim_inv', JSON.stringify(arr));
+          syncCloud();
 
           const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
           st.upgrades += 1;
@@ -934,6 +938,7 @@
         const drop = { ...pickFrom[Math.floor(Math.random() * pickFrom.length)] };
         remain.unshift(drop);
         localStorage.setItem('cb_sim_inv', JSON.stringify(remain));
+        syncCloud();
 
         const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
         st.contracts += 1;
