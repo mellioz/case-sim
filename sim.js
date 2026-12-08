@@ -37,29 +37,44 @@
       const a = new Audio((sub ? '../' : './') + 'sounds/' + name + '.ogg');
       a.volume = 0.45;
       a.play().catch(() => {});
-      setTimeout(() => { try { a.pause(); } catch {} }, 1800);
+      setTimeout(() => { try { a.pause(); } catch {} }, 5000);
     } catch {}
   }
   function playWin() { playSfx('win'); }
   function playLose() { playSfx('lose'); }
   let tickCtx = null;
+  let tickBuf = null;
+  let tickLoading = false;
+  function loadTickBuf() {
+    if (tickBuf || tickLoading || !tickCtx) return;
+    tickLoading = true;
+    const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+    fetch((sub ? '../' : './') + 'sounds/tick.ogg')
+      .then((r) => r.arrayBuffer())
+      .then((ab) => tickCtx.decodeAudioData(ab))
+      .then((buf) => { tickBuf = buf; })
+      .catch(() => { tickLoading = false; });
+  }
   function playTick() {
     if (!soundOn) return;
     try {
       if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (tickCtx.state === 'suspended') tickCtx.resume();
-      const t = tickCtx.currentTime;
-      const osc = tickCtx.createOscillator();
-      const g = tickCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(1200, t);
-      osc.frequency.exponentialRampToValueAtTime(280, t + 0.015);
-      g.gain.setValueAtTime(0.12, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.016);
-      osc.connect(g);
-      g.connect(tickCtx.destination);
-      osc.start(t);
-      osc.stop(t + 0.018);
+      loadTickBuf();
+      if (tickBuf) {
+        const src = tickCtx.createBufferSource();
+        const g = tickCtx.createGain();
+        g.gain.value = 0.45;
+        src.buffer = tickBuf;
+        src.connect(g);
+        g.connect(tickCtx.destination);
+        src.start(0);
+      } else {
+        const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+        const a = new Audio((sub ? '../' : './') + 'sounds/tick.ogg');
+        a.volume = 0.4;
+        a.play().catch(() => {});
+      }
     } catch {}
   }
 
