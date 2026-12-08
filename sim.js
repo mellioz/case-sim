@@ -995,14 +995,14 @@
     if (!document.getElementById('cb-hide-support')) {
       const st = document.createElement('style');
       st.id = 'cb-hide-support';
-      st.textContent = '[id*="verbox"],[class*="verbox"],[id^="vb-"],[class^="vb-"],#supportTrigger,.support-trigger,iframe[src*="verbox"],iframe[src*="site-chat"],#supportScript,a[href*="giveaway"],a[href*="tournament"],#promocode-holder,.promo-wrapper{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
+      st.textContent = '[id*="verbox"],[class*="verbox"],[id^="vb-"],[class^="vb-"],#supportTrigger,.support-trigger,iframe[src*="verbox"],iframe[src*="site-chat"],#supportScript,a[href*="giveaway"],a[href*="tournament"],#promocode-holder,.promo-wrapper,.visitors-online,.visitors-online-holder{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
       document.head.appendChild(st);
     }
-    document.querySelectorAll('a[href*="giveaway"],a[href*="tournament"]').forEach((a) => {
+    document.querySelectorAll('a[href*="giveaway"],a[href*="tournament"],.visitors-online').forEach((a) => {
       const li = a.closest('li');
       if (li) li.remove(); else a.remove();
     });
-    document.querySelectorAll('#promocode-holder,.promo-wrapper').forEach((el) => el.remove());
+    document.querySelectorAll('#promocode-holder,.promo-wrapper,.visitors-online-holder').forEach((el) => el.remove());
     window.Verbox = function () {};
 
     const authBlock = document.getElementById('auth-block');
