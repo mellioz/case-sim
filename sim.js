@@ -1,4 +1,34 @@
 (function () {
+  const SB_URL = 'https://sdmyopbmqkxvwvebkrrk.supabase.co/rest/v1/players';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkbXlvcGJtcWt4dnd2ZWJrcnJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2NjMzODksImV4cCI6MjExMjIzOTM4OX0.sytKCkP5worUnNnseloTjv5MdiJWkgk9YJTdtstxU7o';
+  const SB_HDR = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
+
+  async function sbGetPlayer(u) {
+    const r = await fetch(`${SB_URL}?username=eq.${encodeURIComponent(u)}&select=*`, { headers: SB_HDR });
+    const arr = await r.json();
+    return Array.isArray(arr) && arr[0] ? arr[0] : null;
+  }
+  async function sbPatchPlayer(u, data) {
+    return fetch(`${SB_URL}?username=eq.${encodeURIComponent(u)}`, {
+      method: 'PATCH', headers: SB_HDR, body: JSON.stringify(data)
+    }).catch(() => {});
+  }
+  async function sbCreatePlayer(u, p) {
+    return fetch(SB_URL, {
+      method: 'POST', headers: { ...SB_HDR, Prefer: 'return=representation' },
+      body: JSON.stringify({ username: u, password: p, balance: 1000, inv: [], stats: { cases: 0, upgrades: 0, contracts: 0, withdrawn: 0, items: 0, best: null } })
+    }).then((r) => r.json());
+  }
+  function syncCloud() {
+    const u = localStorage.getItem('cb_user');
+    if (!u) return;
+    sbPatchPlayer(u, {
+      balance: getBal(),
+      inv: JSON.parse(localStorage.getItem('cb_sim_inv') || '[]'),
+      stats: JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}')
+    });
+  }
+
   let soundOn = localStorage.getItem('cb_sound') !== '0';
   function playSfx(name) {
     if (!soundOn) return;
@@ -139,6 +169,7 @@
   function setBal(v) {
     localStorage.setItem(KEY, String(Math.max(0, Math.round(v * 100) / 100)));
     renderBal();
+    syncCloud();
   }
 
   function renderBal() {
@@ -967,59 +998,112 @@
         </div>`;
       document.body.appendChild(m);
       document.getElementById('cb-l-cl').onclick = () => m.remove();
-      document.getElementById('cb-l-go').onclick = () => {
+      document.getElementById('cb-l-go').onclick = async () => {
         const l = document.getElementById('cb-l-in').value.trim();
         const p = document.getElementById('cb-p-in').value;
-        if (l === 'KioMell' && p !== 'Miracolo49a') return showToast('Неверный пароль админа', 'err');
-        if (!l) return showToast('Введи логин', 'err');
-        localStorage.setItem('cb_user', l);
-        location.reload();
+        if (!l || !p) return showToast('Введи логин и пароль', 'err');
+        try {
+          let row = await sbGetPlayer(l);
+          if (row) {
+            if (row.password !== p) return showToast('Неверный пароль', 'err');
+          } else {
+            const created = await sbCreatePlayer(l, p);
+            row = Array.isArray(created) ? created[0] : created;
+          }
+          localStorage.setItem('cb_user', l);
+          if (row) {
+            localStorage.setItem(KEY, String(row.balance ?? 1000));
+            localStorage.setItem('cb_sim_inv', JSON.stringify(row.inv || []));
+            localStorage.setItem('cb_sim_stats', JSON.stringify(row.stats || { cases: 0, upgrades: 0, contracts: 0, withdrawn: 0, items: 0, best: null }));
+            localStorage.setItem('cb_admin_case_boost', String(row.case_boost ?? 1));
+            localStorage.setItem('cb_admin_up_boost', String(row.up_boost ?? 0));
+            localStorage.setItem('cb_sim_seeded', '1');
+          }
+          location.reload();
+        } catch {
+          showToast('Ошибка подключения к БД', 'err');
+        }
       };
     };
 
     const admBtn = document.getElementById('cb-adm-btn');
     if (admBtn) {
-      admBtn.onclick = () => {
+      admBtn.onclick = async () => {
         const m = document.createElement('div');
         m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:99999;display:grid;place-items:center;';
-        const cb = localStorage.getItem('cb_admin_case_boost') || '1';
-        const ub = localStorage.getItem('cb_admin_up_boost') || '0';
+        let playersList = [];
+        try {
+          playersList = await fetch(`${SB_URL}?select=username,balance,case_boost,up_boost`, { headers: SB_HDR }).then((r) => r.json());
+        } catch {}
+        const opts = (Array.isArray(playersList) && playersList.length ? playersList : [{ username: 'KioMell', case_boost: 1, up_boost: 0 }])
+          .map((pl) => `<option value="${pl.username}">${pl.username} (${pl.balance ?? 1000} ₽)</option>`).join('');
         m.innerHTML = `
-          <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:330px;color:#fff;">
-            <h3 style="margin:0 0 12px;">👑 Админ-панель (KioMell)</h3>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка кейсов (редкость):</div>
+          <div style="background:#1a1e28;border:1px solid #f97316;border-radius:10px;padding:20px;width:340px;color:#fff;">
+            <h3 style="margin:0 0 12px;">👑 Админ-панель (БД)</h3>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Игрок:</div>
+            <select id="adm-user" style="width:100%;padding:8px;margin-bottom:10px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">${opts}</select>
+            <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка кейсов:</div>
             <select id="adm-cb" style="width:100%;padding:8px;margin-bottom:10px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
-              <option value="1" ${cb==='1'?'selected':''}>1x (обычная)</option>
-              <option value="5" ${cb==='5'?'selected':''}>5x (высокая)</option>
-              <option value="25" ${cb==='25'?'selected':''}>25x (жирная)</option>
-              <option value="100" ${cb==='100'?'selected':''}>100x (только топ дроп)</option>
+              <option value="1">1x (обычная)</option>
+              <option value="5">5x (высокая)</option>
+              <option value="25">25x (жирная)</option>
+              <option value="100">100x (только топ дроп)</option>
             </select>
             <div style="font-size:12px;color:#94a3b8;margin-bottom:4px;">Подкрутка апгрейда:</div>
             <select id="adm-ub" style="width:100%;padding:8px;margin-bottom:12px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;">
-              <option value="0" ${ub==='0'?'selected':''}>+0% (честно)</option>
-              <option value="25" ${ub==='25'?'selected':''}>+25% к шансу</option>
-              <option value="50" ${ub==='50'?'selected':''}>+50% к шансу</option>
-              <option value="100" ${ub==='100'?'selected':''}>100% победа</option>
+              <option value="0">+0% (честно)</option>
+              <option value="25">+25% к шансу</option>
+              <option value="50">+50% к шансу</option>
+              <option value="100">100% победа</option>
             </select>
             <div style="display:flex;gap:8px;">
               <button id="adm-bal" style="flex:1;background:#22c55e;color:#052e16;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">+10 000 ₽</button>
               <button id="adm-save" style="flex:1;background:#f97316;color:#fff;border:none;padding:8px;border-radius:6px;font-weight:700;cursor:pointer;">Сохранить</button>
+              <button id="adm-cl" style="background:#262c3a;color:#fff;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">✕</button>
             </div>
           </div>`;
         document.body.appendChild(m);
-        document.getElementById('adm-bal').onclick = () => { setBal(getBal() + 10000); showToast('+10 000 ₽ начислено'); };
-        document.getElementById('adm-save').onclick = () => {
-          localStorage.setItem('cb_admin_case_boost', document.getElementById('adm-cb').value);
-          localStorage.setItem('cb_admin_up_boost', document.getElementById('adm-ub').value);
+        document.getElementById('adm-cl').onclick = () => m.remove();
+        document.getElementById('adm-bal').onclick = async () => {
+          const targetU = document.getElementById('adm-user').value;
+          const row = await sbGetPlayer(targetU);
+          const nb = Number(row ? row.balance : 1000) + 10000;
+          await sbPatchPlayer(targetU, { balance: nb });
+          if (targetU === curUser) setBal(nb);
+          showToast(`+10 000 ₽ выдано ${targetU}`);
+        };
+        document.getElementById('adm-save').onclick = async () => {
+          const targetU = document.getElementById('adm-user').value;
+          const cbVal = Number(document.getElementById('adm-cb').value);
+          const ubVal = Number(document.getElementById('adm-ub').value);
+          await sbPatchPlayer(targetU, { case_boost: cbVal, up_boost: ubVal });
+          if (targetU === curUser) {
+            localStorage.setItem('cb_admin_case_boost', String(cbVal));
+            localStorage.setItem('cb_admin_up_boost', String(ubVal));
+          }
           m.remove();
-          showToast('Настройки подкрутки сохранены');
+          showToast(`Подкрутка для ${targetU} сохранена в БД`);
         };
       };
     }
   }
 
   window.CBSim = { getBal, setBal };
-  function init() {
+  async function init() {
+    const curUser = localStorage.getItem('cb_user');
+    if (curUser) {
+      try {
+        const row = await sbGetPlayer(curUser);
+        if (row) {
+          localStorage.setItem(KEY, String(row.balance ?? 1000));
+          localStorage.setItem('cb_sim_inv', JSON.stringify(row.inv || []));
+          localStorage.setItem('cb_sim_stats', JSON.stringify(row.stats || { cases: 0, upgrades: 0, contracts: 0, withdrawn: 0, items: 0, best: null }));
+          localStorage.setItem('cb_admin_case_boost', String(row.case_boost ?? 1));
+          localStorage.setItem('cb_admin_up_boost', String(row.up_boost ?? 0));
+          localStorage.setItem('cb_sim_seeded', '1');
+        }
+      } catch {}
+    }
     renderBal();
     hookWallet();
     injectSoundBtn();
