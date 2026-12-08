@@ -1342,8 +1342,8 @@
         const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         let n;
         while ((n = w.nextNode())) {
-          if (n.nodeValue && n.nodeValue.includes('minet4ik')) {
-            n.nodeValue = n.nodeValue.replace(/minet4ik/g, curUser);
+          if (n.nodeValue && (n.nodeValue.includes('minet4ik') || n.nodeValue.includes('Гость'))) {
+            n.nodeValue = n.nodeValue.replace(/minet4ik|Гость/g, curUser);
           }
         }
       });
