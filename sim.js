@@ -976,7 +976,7 @@
     const isAdmin = curUser === 'KioMell';
 
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;display:flex;gap:8px;';
+    wrap.style.cssText = 'position:fixed;bottom:14px;right:92px;z-index:99999;display:flex;gap:8px;';
     wrap.innerHTML = `
       ${isAdmin ? '<button id="cb-adm-btn" style="background:#f97316;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">👑 Админ</button>' : ''}
       <button id="cb-auth-btn" style="background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
