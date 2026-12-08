@@ -202,7 +202,7 @@
     if (!box) {
       box = document.createElement('div');
       box.id = 'cb-toast';
-      box.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:999999;padding:12px 22px;border-radius:12px;font-weight:800;font-size:14px;color:#fff;background:linear-gradient(160deg,rgba(30,36,52,0.96),rgba(15,19,28,0.98));box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 14px 32px rgba(0,0,0,0.65);backdrop-filter:blur(12px);transition:opacity 0.3s;pointer-events:none;';
+      box.style.cssText = 'position:fixed;bottom:62px;right:16px;z-index:999999;padding:12px 20px;border-radius:12px;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(160deg,rgba(30,36,52,0.96),rgba(15,19,28,0.98));box-shadow:inset 0 1px 0 rgba(255,255,255,0.16), 0 14px 32px rgba(0,0,0,0.65);backdrop-filter:blur(12px);transition:opacity 0.3s;pointer-events:none;max-width:340px;';
       document.body.appendChild(box);
     }
     box.style.border = `1px solid ${type === 'err' ? '#ef4444' : '#22c55e'}`;
@@ -695,7 +695,14 @@
         return;
       }
 
-      rWrap.style.display = 'flex';
+      rWrap.style.display = openCount > 1 ? 'grid' : 'flex';
+      if (openCount > 1) {
+        const cols = openCount === 2 ? 2 : 3;
+        rWrap.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+        rWrap.style.gap = '12px';
+      } else {
+        rWrap.style.flexDirection = 'column';
+      }
       rWrap.innerHTML = '';
 
       const winIdx = 50;
@@ -704,8 +711,8 @@
         const w = drops[k];
         const row = document.createElement('div');
         row.className = 'cb-roulette-box';
-        row.style.cssText = 'position:relative;overflow:hidden;height:156px;border-radius:14px;';
-        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fbbf24,#f97316,#fbbf24);box-shadow:0 0 14px #f97316;z-index:10;transform:translateX(-50%);"><div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbbf24;"></div><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #fbbf24;"></div></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
+        row.style.cssText = 'position:relative;overflow:hidden;height:156px;border-radius:14px;min-width:0;';
+        row.innerHTML = `<div class="cb-ptr" style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fbbf24,#f97316,#fbbf24);box-shadow:0 0 14px #f97316;z-index:10;transform:translateX(-50%);transition:opacity 0.3s;"><div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbbf24;"></div><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #fbbf24;"></div></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
         rWrap.appendChild(row);
         const tr = row.querySelector('.cb-track');
         fillTrackEl(tr, winIdx, w);
@@ -729,6 +736,7 @@
       }));
 
       setTimeout(() => {
+        rWrap.querySelectorAll('.cb-ptr').forEach((p) => { p.style.opacity = '0'; });
         tracks.forEach((tr) => {
           Array.from(tr.children).forEach((tile, idx) => {
             if (idx === winIdx) {
@@ -942,7 +950,7 @@
                 <div style="font-size:12px;color:#94a3b8;">${myItems.length === 1 ? myItems[0].name.split('|')[0].trim() : (myItems.length > 1 ? `Выбрано: ${myItems.length} шт.` : '—')}</div>
                 <div style="font-size:14px;font-weight:700;color:#fff;">${myItems.length === 1 ? (myItems[0].name.split('|')[1] || '').trim() : ''}</div>
               </div>
-              <b id="up-my-total" style="color:#f97316;font-size:16px;">${fmtNum(myTotal, 2)} ₽</b>
+              <b id="up-my-total" style="color:#f97316;font-size:16px;white-space:nowrap;flex-shrink:0;">${fmtNum(myTotal, 2)} ₽</b>
             </div>
           </div>
           <div class="up-wheel-wrap" style="padding:18px 28px;">
@@ -966,7 +974,7 @@
                 <div style="font-size:12px;color:#94a3b8;">${selTarget ? selTarget.name.split('|')[0].trim() : '—'}</div>
                 <div style="font-size:14px;font-weight:700;color:#fff;">${selTarget ? (selTarget.name.split('|')[1] || '').trim() : ''}</div>
               </div>
-              <b style="color:#f97316;font-size:16px;">${selTarget ? fmtNum(selTarget.price, 2) : '0.00'} ₽</b>
+              <b style="color:#f97316;font-size:16px;white-space:nowrap;flex-shrink:0;">${selTarget ? fmtNum(selTarget.price, 2) : '0.00'} ₽</b>
             </div>
           </div>
         </div>
@@ -1286,12 +1294,12 @@
       const slotsHtml = Array.from({ length: 10 }, (_, i) => {
         const entry = selEntries[i];
         if (entry) {
-          return `<div class="ct-slot filled" data-rm="${entry.idx}" title="Убрать" style="background:linear-gradient(170deg,#212738,#121621);border:1px solid rgba(249,115,22,0.55);border-radius:8px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:pointer;position:relative;">
-            <img src="${fixImg(entry.item.img)}" style="width:68px;height:48px;object-fit:contain;" />
-            <div style="font-size:10px;color:#fb923c;font-weight:700;">${fmtNum(entry.item.price)} ₽</div>
+          return `<div class="ct-slot filled" data-rm="${entry.idx}" title="Убрать" style="background:linear-gradient(170deg,#212738,#121621);border:1px solid rgba(249,115,22,0.55);border-radius:8px;height:86px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:pointer;position:relative;">
+            <img src="${fixImg(entry.item.img)}" style="width:64px;height:46px;object-fit:contain;" />
+            <div style="font-size:10px;color:#fb923c;font-weight:700;white-space:nowrap;">${fmtNum(entry.item.price)} ₽</div>
           </div>`;
         }
-        return `<div class="ct-slot" style="background:rgba(15,19,28,0.85);border:1px solid #222838;border-radius:8px;height:86px;display:grid;place-items:center;">
+        return `<div class="ct-slot" style="background:rgba(15,19,28,0.85);border:1px solid #222838;border-radius:8px;height:86px;box-sizing:border-box;display:grid;place-items:center;">
           <svg width="64" height="28" viewBox="0 0 140 60" style="opacity:0.12;"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>
         </div>`;
       }).join('');
@@ -1507,7 +1515,7 @@
     b.id = 'cb-sound-btn';
     b.className = 'cb-3d cb-3d-dark';
     b.textContent = soundOn ? '🔊 Звук' : '🔇 Звук';
-    b.style.cssText = 'position:fixed;bottom:14px;left:14px;z-index:9999;padding:8px 14px;font-size:12px;';
+    b.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;padding:8px 14px;font-size:12px;';
     b.onclick = () => {
       soundOn = !soundOn;
       localStorage.setItem('cb_sound', soundOn ? '1' : '0');
@@ -1718,7 +1726,8 @@
       .up-mbtn:active, .cb-p-btn:active, .cb-p-act:active { transform:translateY(2px); box-shadow:0 1px 0 #0c0f16!important; }
       .up-wheel { box-shadow:0 0 36px rgba(0,0,0,0.75), inset 0 4px 12px rgba(255,255,255,0.15)!important; }
       .noty_layout, #noty_layout__topRight, .iziToast-wrapper, .toast-container, #toast-container { display:none!important; }
-      #auth-block .user-container { display:flex; align-items:center; gap:8px; max-width:100%; padding-right:8px; box-sizing:border-box; }
+      #auth-block .user-container { display:flex!important; align-items:center!important; flex-wrap:nowrap!important; gap:8px; max-width:100%; padding-right:8px; box-sizing:border-box; white-space:nowrap; }
+      #auth-block .steamLogout { display:inline-flex!important; align-items:center; flex-shrink:0; }
     `;
     document.head.appendChild(st);
   }
