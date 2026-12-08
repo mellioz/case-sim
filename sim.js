@@ -30,53 +30,51 @@
   }
 
   let soundOn = localStorage.getItem('cb_sound') !== '0';
-  function playSfx(name) {
+  let sfxCtx = null;
+  const sfxCache = {};
+  function getSfxPrefix() {
+    return (location.pathname.includes('/case/') || location.pathname.includes('/user/')) ? '../sounds/' : './sounds/';
+  }
+  function loadSfx(file) {
+    if (sfxCache[file]) return Promise.resolve(sfxCache[file]);
+    try {
+      if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sfxCache[file] = fetch(getSfxPrefix() + file)
+        .then((r) => r.arrayBuffer())
+        .then((ab) => sfxCtx.decodeAudioData(ab))
+        .catch(() => null);
+      return sfxCache[file];
+    } catch { return Promise.resolve(null); }
+  }
+  function playSfx(file, vol = 0.25) {
     if (!soundOn) return;
     try {
-      const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
-      const a = new Audio((sub ? '../' : './') + 'sounds/' + name + '.ogg');
-      a.volume = 0.45;
-      a.play().catch(() => {});
-      setTimeout(() => { try { a.pause(); } catch {} }, 5000);
+      if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (sfxCtx.state === 'suspended') sfxCtx.resume();
+      loadSfx(file).then((buf) => {
+        if (buf) {
+          const src = sfxCtx.createBufferSource();
+          const g = sfxCtx.createGain();
+          g.gain.value = vol;
+          src.buffer = buf;
+          src.connect(g);
+          g.connect(sfxCtx.destination);
+          src.start(0);
+        } else {
+          const a = new Audio(getSfxPrefix() + file);
+          a.volume = vol;
+          a.play().catch(() => {});
+        }
+      });
     } catch {}
   }
-  function playWin() { playSfx('win'); }
-  function playLose() { playSfx('lose'); }
-  let tickCtx = null;
-  let tickBuf = null;
-  let tickLoading = false;
-  function loadTickBuf() {
-    if (tickBuf || tickLoading || !tickCtx) return;
-    tickLoading = true;
-    const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
-    fetch((sub ? '../' : './') + 'sounds/tick.ogg')
-      .then((r) => r.arrayBuffer())
-      .then((ab) => tickCtx.decodeAudioData(ab))
-      .then((buf) => { tickBuf = buf; })
-      .catch(() => { tickLoading = false; });
-  }
-  function playTick() {
-    if (!soundOn) return;
-    try {
-      if (!tickCtx) tickCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (tickCtx.state === 'suspended') tickCtx.resume();
-      loadTickBuf();
-      if (tickBuf) {
-        const src = tickCtx.createBufferSource();
-        const g = tickCtx.createGain();
-        g.gain.value = 0.45;
-        src.buffer = tickBuf;
-        src.connect(g);
-        g.connect(tickCtx.destination);
-        src.start(0);
-      } else {
-        const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
-        const a = new Audio((sub ? '../' : './') + 'sounds/tick.ogg');
-        a.volume = 0.4;
-        a.play().catch(() => {});
-      }
-    } catch {}
-  }
+  function playTick() { playSfx('step.mp3', 0.25); }
+  function playStart() { playSfx('start.mp3', 0.18); }
+  function playWin() { playSfx('finish.mp3', 0.28); playSfx('applause.mp3', 0.22); }
+  function playLose() { playSfx('explosion.mp3', 0.5); }
+  function playCoins() { playSfx('coins.mp3', 0.3); }
+  function playChoose() { playSfx('choose.mp3', 0.3); }
+  function playFireworks() { playSfx('fireworks-start.mp3', 0.15); }
 
   function syncTickTrack(el, stepPx, durSec) {
     if (!soundOn) return;
@@ -716,6 +714,8 @@
 
       const dur = 5.0;
       const curve = 'cubic-bezier(0.39, 0.575, 0.565, 1)';
+      playStart();
+      loadSfx('step.mp3');
       if (tracks[0]) syncTickTrack(tracks[0], 154, dur);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         tracks.forEach((tr) => {
@@ -765,6 +765,7 @@
         localStorage.setItem('cb_sim_inv', JSON.stringify(inv));
         syncCloud();
         setBal(getBal() + lastDrops.reduce((s, d) => s + d.price, 0));
+        playCoins();
       }
       lastDrops = [];
       modal.style.display = 'none';
@@ -1133,6 +1134,8 @@
         const totalRot = anim.rot + targetDeg;
         const needle = document.getElementById('up-needle');
         needle.style.transition = `transform ${anim.dur}s ${anim.curve}`;
+        playStart();
+        loadSfx('step.mp3');
         syncTickWheel(needle, 60, anim.dur);
         requestAnimationFrame(() => { needle.style.transform = `rotate(${totalRot}deg)`; });
 
@@ -1158,6 +1161,7 @@
             if (chMsg) chMsg.textContent = 'вы это сделали';
             if (tgSlot) spawnConfetti(tgSlot);
             playWin();
+            playFireworks();
             if (window.pushLiveDrop) window.pushLiveDrop(targetItem);
           } else {
             const near = Math.abs(targetDeg - halfDeg) < 18 || Math.abs((360 - targetDeg) - halfDeg) < 18;
