@@ -820,22 +820,23 @@
 
         setTimeout(() => {
           spinning = false;
+          const targetItem = selTarget ? { ...selTarget } : null;
           const arr = getInv().filter((_, idx) => !selMyIdxs.has(idx));
-          if (win) arr.unshift({ ...selTarget });
+          if (win && targetItem) arr.unshift(targetItem);
           localStorage.setItem('cb_sim_inv', JSON.stringify(arr));
-          syncCloud();
 
           const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
           st.upgrades += 1;
-          if (win && (!st.best || selTarget.price > st.best.price)) st.best = { ...selTarget };
+          if (win && targetItem && (!st.best || targetItem.price > st.best.price)) st.best = targetItem;
           localStorage.setItem('cb_sim_stats', JSON.stringify(st));
+          syncCloud();
 
           selMyIdxs.clear();
           selTarget = null;
           addBal = 0;
-          if (win) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(selTarget); }
+          if (win && targetItem) { playWin(); if (window.pushLiveDrop) window.pushLiveDrop(targetItem); }
           else playLose();
-          showToast(win ? `🎉 Успех! Выпал ${selTarget.name} (${selTarget.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
+          showToast(win && targetItem ? `🎉 Успех! Выпал ${targetItem.name} (${targetItem.price} ₽)` : '💥 Не повезло! Предмет сгорел.', win ? 'ok' : 'err');
           render();
         }, (anim.dur * 1000) + 150);
       };
@@ -975,8 +976,15 @@
     const curUser = localStorage.getItem('cb_user') || '';
     const isAdmin = curUser === 'KioMell';
 
+    if (!document.getElementById('cb-hide-support')) {
+      const st = document.createElement('style');
+      st.id = 'cb-hide-support';
+      st.textContent = '[id*="verbox"],[class*="verbox"],[id^="vb-"],[class^="vb-"],#supportTrigger,.support-trigger,iframe[src*="verbox"],iframe[src*="site-chat"],#supportScript{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
+      document.head.appendChild(st);
+    }
+    window.Verbox = function () {};
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;bottom:14px;right:92px;z-index:99999;display:flex;gap:8px;';
+    wrap.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:99999;display:flex;gap:8px;';
     wrap.innerHTML = `
       ${isAdmin ? '<button id="cb-adm-btn" style="background:#f97316;color:#fff;border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">👑 Админ</button>' : ''}
       <button id="cb-auth-btn" style="background:#1a1e28;border:1px solid #262c3a;color:#cbd5e1;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;">${curUser ? '👤 ' + curUser : '🔐 Войти'}</button>
