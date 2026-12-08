@@ -199,6 +199,17 @@
     }
   }
 
+  function getAvatar(name) {
+    const u = String(name || 'G');
+    const cols = ['#f97316', '#3b82f6', '#8b5cf6', '#10b981', '#ec4899', '#eab308', '#06b6d4'];
+    let h = 0;
+    for (let i = 0; i < u.length; i++) h = (h * 31 + u.charCodeAt(i)) >>> 0;
+    const bg = cols[h % cols.length];
+    const ch = (u.slice(0, 2) || 'G').toUpperCase().replace(/[<>&"']/g, '');
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="30" font-weight="700">${ch}</text></svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
   function renderProfileApp() {
     const app = document.getElementById('profile-app');
     if (!app) return;
@@ -247,7 +258,7 @@
         <div class="cb-p-col">
           <div class="cb-p-card" style="text-align:center;">
             <div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><span>НАСТРОЙКИ ⚙️</span></div>
-            <img src="../_external/cdn6.gamecontent.io/images/avatars/thumb-6b146e71acf72.jpg" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
+            <img src="${getAvatar(localStorage.getItem('cb_user') || 'Гость')}" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262c3a;padding-top:10px;margin-top:8px;">
               <b id="cb-p-bal" style="font-size:18px;">${getBal().toFixed(2)} ₽</b>
               <button class="cb-p-btn" onclick="CBSim.setBal(CBSim.getBal()+1000)">+ ПОПОЛНИТЬ</button>
@@ -992,6 +1003,11 @@
     } else {
       [authBlock, mobAuth].forEach((el) => {
         if (!el) return;
+        el.querySelectorAll('img').forEach((img) => {
+          img.src = getAvatar(curUser);
+          img.alt = curUser;
+          img.title = curUser;
+        });
         const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         let n;
         while ((n = w.nextNode())) {
