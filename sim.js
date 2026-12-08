@@ -443,15 +443,22 @@
     const rWrap = document.getElementById('cb-roulettes-wrap');
     const modal = document.getElementById('cb-drop-modal');
 
+    const topItems = [...items].sort((a, b) => b.price - a.price).slice(0, Math.max(3, Math.ceil(items.length * 0.2)));
+
     function fillTrackEl(trackEl, winIdx, forcedWin) {
       trackEl.innerHTML = '';
       let winItem = null;
-      for (let i = 0; i < 46; i++) {
-        const it = (i === winIdx && forcedWin) ? forcedWin : items[Math.floor(Math.random() * items.length)];
+      const baitSide = Math.random() < 0.5 ? winIdx - 1 : winIdx + 1;
+      for (let i = 0; i < 62; i++) {
+        let it;
+        if (i === winIdx && forcedWin) it = forcedWin;
+        else if (i === baitSide && Math.random() < 0.75) it = topItems[Math.floor(Math.random() * topItems.length)];
+        else it = items[Math.floor(Math.random() * items.length)];
         if (i === winIdx) winItem = it;
+        const rarCol = it.price >= basePrice * 3 ? '#ef4444' : (it.price >= basePrice ? '#a855f7' : '#3b82f6');
         const tile = document.createElement('div');
-        tile.style.cssText = 'flex:0 0 142px;height:132px;margin:0 6px;background:linear-gradient(170deg,#232938,#131722);border-radius:10px;border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid #f97316;box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;';
-        tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#f97316;font-weight:700;">${it.price} ₽</div>`;
+        tile.style.cssText = `flex:0 0 142px;height:132px;margin:0 6px;background:linear-gradient(170deg,#232938,#131722);border-radius:10px;border:1px solid rgba(255,255,255,0.08);border-bottom:3px solid ${rarCol};box-shadow:inset 0 1px 0 rgba(255,255,255,0.12), 0 6px 14px rgba(0,0,0,0.45);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px;text-align:center;transition:transform 0.28s, box-shadow 0.28s, border-color 0.28s;`;
+        tile.innerHTML = `<img src="${it.img}" style="width:112px;height:82px;object-fit:contain;" /><div style="font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:128px;">${it.name}</div><div style="font-size:11px;color:#fb923c;font-weight:700;">${it.price} ₽</div>`;
         trackEl.appendChild(tile);
       }
       return winItem;
@@ -468,7 +475,7 @@
       rWrap.style.display = 'flex';
       rWrap.innerHTML = '';
 
-      const winIdx = 36;
+      const winIdx = 50;
       const drops = [];
       const tracks = [];
       for (let k = 0; k < openCount; k++) {
@@ -476,25 +483,39 @@
         drops.push(w);
         const row = document.createElement('div');
         row.className = 'cb-roulette-box';
-        row.style.cssText = 'position:relative;overflow:hidden;height:152px;border-radius:14px;';
-        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fb923c,#f97316);box-shadow:0 0 12px #f97316;z-index:10;transform:translateX(-50%);"></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
+        row.style.cssText = 'position:relative;overflow:hidden;height:156px;border-radius:14px;';
+        row.innerHTML = `<div style="position:absolute;top:0;bottom:0;left:50%;width:3px;background:linear-gradient(180deg,#fbbf24,#f97316,#fbbf24);box-shadow:0 0 14px #f97316;z-index:10;transform:translateX(-50%);"><div style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid #fbbf24;"></div><div style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:10px solid #fbbf24;"></div></div><div class="cb-track" style="display:flex;align-items:center;height:100%;will-change:transform;"></div>`;
         rWrap.appendChild(row);
         const tr = row.querySelector('.cb-track');
         fillTrackEl(tr, winIdx, w);
         tracks.push(tr);
       }
 
-      const dur = fast ? 0.6 : 4.4;
-      if (tracks[0]) syncTickTrack(tracks[0], 140, dur);
+      const dur = fast ? 0.6 : 6.5;
+      const curve = fast ? 'cubic-bezier(0.15, 0.85, 0.2, 1)' : 'cubic-bezier(0.06, 0.91, 0.14, 1)';
+      if (tracks[0]) syncTickTrack(tracks[0], 154, dur);
       requestAnimationFrame(() => requestAnimationFrame(() => {
         tracks.forEach((tr) => {
           const boxW = tr.parentElement.clientWidth || 600;
           const winTile = tr.children[winIdx];
-          const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + (Math.random() * 40 - 20);
-          tr.style.transition = `transform ${dur}s cubic-bezier(0.08, 0.85, 0.12, 1)`;
+          const jitter = fast ? (Math.random() * 40 - 20) : (Math.random() * 96 - 48);
+          const offset = winTile.offsetLeft + (winTile.offsetWidth / 2) - (boxW / 2) + jitter;
+          tr.style.transition = `transform ${dur}s ${curve}`;
           tr.style.transform = `translateX(-${offset}px)`;
         });
       }));
+
+      setTimeout(() => {
+        tracks.forEach((tr) => {
+          const wt = tr.children[winIdx];
+          if (wt) {
+            wt.style.transform = 'scale(1.07)';
+            wt.style.borderColor = '#fbbf24';
+            wt.style.boxShadow = '0 0 28px rgba(249,115,22,0.85), inset 0 1px 0 rgba(255,255,255,0.3)';
+          }
+        });
+        playWin();
+      }, dur * 1000);
 
       setTimeout(() => {
         spinning = false;
@@ -520,7 +541,7 @@
         const sellSum = drops.reduce((s, d) => s + d.price, 0);
         document.getElementById('cb-d-sell').textContent = `Продать (${sellSum} ₽)`;
         modal.style.display = 'block';
-      }, (dur * 1000) + 100);
+      }, (dur * 1000) + (fast ? 80 : 450));
     }
 
     btnGo.onclick = () => runSpin(false);
