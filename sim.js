@@ -1526,7 +1526,10 @@
     const cats = Array.from(list.querySelectorAll('.category-title'));
 
     function updateFavCount() {
-      if (favCnt) favCnt.textContent = String(favs.length);
+      if (favCnt) {
+        favCnt.textContent = String(favs.length);
+        favCnt.style.opacity = '1';
+      }
     }
 
     function applyFilter() {
@@ -1584,6 +1587,7 @@
   window.CBSim = { getBal, setBal };
   async function init() {
     inject3DTheme();
+    renderBal();
     const curUser = localStorage.getItem('cb_user');
     if (curUser) {
       try {
