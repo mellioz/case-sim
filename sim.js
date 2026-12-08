@@ -1024,49 +1024,160 @@
     const col = document.getElementById('contract-collection');
     if (!col) return;
     const host = col.parentElement || document.body;
-    const pool = [
+    const pool = window.CBSimTargets || [
       { name: 'AWP | Фобос', price: 145, img: './_external/cdn6.gamecontent.io/images/skin/2157/middle-5c793ddb47c54.png' },
+      { name: 'AWP | Мортис', price: 240, img: './_external/cdn6.gamecontent.io/images/skin/3684/middle-5c793f5ad7283.png' },
+      { name: 'AWP | Древесная гадюка', price: 259, img: './_external/cdn6.gamecontent.io/images/skin/9053/middle-67371dfa7df02.png' },
       { name: 'AWP | Элитное снаряжение', price: 680, img: './_external/cdn6.gamecontent.io/images/skin/1872/middle-5c793d9da2639.png' },
+      { name: 'AK-47 | Снежный вихрь', price: 1105, img: './_external/cdn6.gamecontent.io/images/skin/1552/middle-5c793d5037144.png' },
+      { name: 'AWP | Скоростной зверь', price: 2328, img: './_external/cdn6.gamecontent.io/images/skin/1307/middle-5c793d24e8b5e.png' },
+      { name: 'Desert Eagle | Поток информации', price: 2480, img: './_external/cdn6.gamecontent.io/images/skin/14386/middle-5f387ac223a8d.png' },
       { name: 'AWP | Красная линия', price: 2895, img: './_external/cdn6.gamecontent.io/images/skin/139/middle-5c793abc3f25a.png' },
+      { name: 'AWP | Поток информации', price: 3002, img: './_external/cdn6.gamecontent.io/images/skin/19693/middle-67f7e6545f7c5.png' },
       { name: 'AWP | Азимов', price: 5300, img: './_external/cdn6.gamecontent.io/images/skin/496/middle-674877620a8d7.png' },
       { name: '★ Наваха | Убийство', price: 5988, img: './_external/cdn6.gamecontent.io/images/skin/4296/middle-5c793fe964ce2.png' },
+      { name: 'AWP | Боец', price: 7537, img: './_external/cdn6.gamecontent.io/images/skin/977/middle-5c793c9fe753e.png' },
       { name: '★ Штык-нож | Ультрафиолет', price: 10124, img: './_external/cdn6.gamecontent.io/images/skin/1005/middle-5c793cb2a26b3.png' },
+      { name: 'AWP | Удар молнии', price: 29500, img: './_external/cdn6.gamecontent.io/images/skin/197/middle-5c793af560a85.png' },
       { name: '★ Нож-бабочка | Городская маскировка', price: 30780, img: './_external/cdn6.gamecontent.io/images/skin/783/middle-5c793c4c869c2.png' },
-      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' }
+      { name: '★ Нож-бабочка | Зуб тигра', price: 72900, img: './_external/cdn6.gamecontent.io/images/skin/2855/middle-69cf91f9c0335.png' },
+      { name: '★ Нож-бабочка | Волны', price: 148800, img: './_external/cdn6.gamecontent.io/images/skin/2862/middle-5c793edd9cc99.png' }
     ];
     let selected = new Set();
+    let addBal = 0;
+    let targetName = '';
+    let hasSigned = false;
+    let penColor = '#ffffff';
+    let eraser = false;
 
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'max-width:980px;margin:20px auto;padding:16px;color:#fff;';
+    wrap.style.cssText = 'max-width:1160px;margin:16px auto;padding:12px;color:#fff;';
     host.innerHTML = '';
     host.appendChild(wrap);
 
+    function updateSignBtn(selCount) {
+      const btn = document.getElementById('ct-sign');
+      const hint = document.getElementById('ct-status-mid');
+      const ok = selCount >= 3 && hasSigned;
+      if (btn) {
+        btn.disabled = !ok;
+        btn.style.opacity = ok ? '1' : '0.45';
+      }
+      if (hint) {
+        if (selCount < 3) {
+          hint.style.color = '#f97316';
+          hint.textContent = `ПОЛОЖИТЕ ЕЩЁ МИНИМУМ ${3 - selCount} ПРЕДМЕТА`;
+        } else if (!hasSigned) {
+          hint.style.color = '#fbbf24';
+          hint.textContent = 'ПОДПИШИТЕ КОНТРАКТ В ПОЛЕ СПРАВА';
+        } else {
+          hint.style.color = '#4ade80';
+          hint.textContent = `ГОТОВО К ПОДПИСАНИЮ (${selCount} / 10)`;
+        }
+      }
+    }
+
     function render() {
       const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
-      const selArr = [...selected].filter((i) => inv[i]).map((i) => inv[i]);
-      const sum = Math.round(selArr.reduce((s, it) => s + it.price, 0) * 100) / 100;
+      const invTotal = Math.round(inv.reduce((s, it) => s + (it.price || 0), 0) * 100) / 100;
+      const selEntries = [...selected].filter((i) => inv[i]).map((i) => ({ idx: i, item: inv[i] }));
+      const selArr = selEntries.map((e) => e.item);
+      const maxBal = Math.floor(getBal());
+      if (addBal > maxBal) addBal = maxBal;
+      const sum = Math.round((selArr.reduce((s, it) => s + it.price, 0) + addBal) * 100) / 100;
       const minOut = Math.round(sum * 0.5);
       const maxOut = Math.round(sum * 3.0);
 
+      const slotsHtml = Array.from({ length: 10 }, (_, i) => {
+        const entry = selEntries[i];
+        if (entry) {
+          return `<div class="ct-slot filled" data-rm="${entry.idx}" title="Убрать" style="background:linear-gradient(170deg,#212738,#121621);border:1px solid rgba(249,115,22,0.55);border-radius:8px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;cursor:pointer;position:relative;">
+            <img src="${fixImg(entry.item.img)}" style="width:68px;height:48px;object-fit:contain;" />
+            <div style="font-size:10px;color:#fb923c;font-weight:700;">${entry.item.price} ₽</div>
+          </div>`;
+        }
+        return `<div class="ct-slot" style="background:rgba(15,19,28,0.85);border:1px solid #222838;border-radius:8px;height:86px;display:grid;place-items:center;">
+          <svg width="64" height="28" viewBox="0 0 140 60" style="opacity:0.12;"><path fill="#94a3b8" d="M10 38 C35 38 65 32 90 22 L128 16 L124 26 L92 36 L86 44 L76 42 L68 48 L52 46 L20 44 Z"/></svg>
+        </div>`;
+      }).join('');
+
+      const targetOpts = `<option value="">🔀 СЛУЧАЙНАЯ</option>` + pool.map((p) => `<option value="${p.name}" ${targetName === p.name ? 'selected' : ''}>${p.name} (${p.price} ₽)</option>`).join('');
+
       wrap.innerHTML = `
-        <div class="cb-glass" style="padding:22px;text-align:center;margin-bottom:18px;">
-          <h2 style="margin:0 0 8px;">📜 КОНТРАКТЫ (${selArr.length} / 10)</h2>
-          <div style="color:#94a3b8;font-size:13px;margin-bottom:14px;">Сумма: <b style="color:#fb923c;">${sum.toFixed(0)} ₽</b> · Возможный дроп: <b>${minOut} — ${maxOut} ₽</b></div>
-          <button id="ct-sign" ${selArr.length < 3 ? 'disabled' : ''} class="cb-3d cb-3d-orange" style="padding:12px 30px;font-size:13px;opacity:${selArr.length < 3 ? 0.5 : 1};">ПОДПИСАТЬ КОНТРАКТ</button>
+        <style>
+          .ct-slots { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; margin-bottom:12px; }
+          @media(max-width:900px){ .ct-slots{grid-template-columns:repeat(5,1fr);} }
+          .ct-bar { background:linear-gradient(165deg,rgba(26,31,45,0.95),rgba(15,19,28,0.98)); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:13px; font-weight:700; }
+          .ct-cols { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; }
+          @media(max-width:900px){ .ct-cols{grid-template-columns:1fr;} }
+          .ct-inv-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-height:400px; overflow-y:auto; margin-top:12px; }
+          @media(max-width:700px){ .ct-inv-grid{grid-template-columns:repeat(2,1fr);} }
+          .ct-sign-row { display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0; }
+          .ct-hue { width:14px; height:145px; border-radius:7px; background:linear-gradient(180deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef,#ef4444); cursor:pointer; border:1px solid rgba(255,255,255,0.2); position:relative; }
+        </style>
+        <div class="ct-slots">${slotsHtml}</div>
+        <div class="ct-bar">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="color:#94a3b8;">💼 Ваш баланс:</span>
+            <b style="color:#fff;">${getBal().toFixed(2)} ₽</b>
+            <button id="ct-add-bal-btn" class="cb-3d cb-3d-orange" style="width:22px;height:22px;border-radius:50%;padding:0;font-size:14px;line-height:1;">+</button>
+          </div>
+          <div id="ct-status-mid" style="font-size:12px;letter-spacing:0.4px;"></div>
+          <div><span style="color:#94a3b8;">СУММА КОНТРАКТА:</span> <b style="color:#fff;">${sum.toFixed(2)} ₽</b></div>
         </div>
-        <div class="cb-glass" style="padding:16px;">
-          <div style="font-weight:700;margin-bottom:12px;">Мои предметы (${inv.length}) — выбери от 3 до 10:</div>
-          <div id="ct-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;"></div>
+        <div class="ct-cols">
+          <div class="cb-glass" style="padding:16px;">
+            <div style="font-size:13px;font-weight:800;">МОИ ПРЕДМЕТЫ <span style="color:#94a3b8;font-weight:600;">(${inv.length} шт на ${invTotal.toFixed(2)} ₽)</span></div>
+            <div id="ct-grid" class="ct-inv-grid"></div>
+          </div>
+          <div class="cb-glass" style="padding:18px;text-align:center;">
+            <div style="display:flex;align-items:center;gap:10px;justify-content:space-between;margin-bottom:14px;font-size:12px;color:#94a3b8;">
+              <span>Использовать баланс:</span>
+              <input id="ct-bal-sl" type="range" min="0" max="${maxBal}" value="${addBal}" style="flex:1;accent-color:#f97316;cursor:pointer;" />
+              <b id="ct-bal-val" style="color:#fff;min-width:64px;text-align:right;">${addBal.toFixed(2)} ₽</b>
+            </div>
+            <div style="font-size:13px;font-weight:700;color:#cbd5e1;margin-bottom:4px;">ВЫ ПОЛУЧИТЕ ПРЕДМЕТ</div>
+            <div style="font-size:14px;font-weight:800;margin-bottom:12px;">ОТ <span style="color:#fb923c;">${minOut} ₽</span> ДО <span style="color:#fb923c;">${maxOut} ₽</span></div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:6px;">
+              <span style="font-size:12px;color:#94a3b8;">Цель:</span>
+              <select id="ct-target" class="cb-in" style="width:210px;padding:7px 10px;font-size:12px;">${targetOpts}</select>
+            </div>
+            <div class="ct-sign-row">
+              <div id="ct-hue" class="ct-hue" title="Цвет подписи"></div>
+              <canvas id="ct-pad" width="230" height="145" style="background:#1c2233;border:1px solid #2e374d;border-radius:8px;cursor:crosshair;touch-action:none;box-shadow:inset 0 2px 10px rgba(0,0,0,0.45);"></canvas>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button id="ct-pen" class="cb-3d cb-3d-dark" title="Карандаш" style="width:32px;height:32px;padding:0;font-size:14px;border-color:${!eraser ? '#f97316' : 'rgba(255,255,255,0.1)'};">✏️</button>
+                <button id="ct-ers" class="cb-3d cb-3d-dark" title="Ластик" style="width:32px;height:32px;padding:0;font-size:14px;border-color:${eraser ? '#f97316' : 'rgba(255,255,255,0.1)'};">🧽</button>
+                <button id="ct-clr" class="cb-3d cb-3d-dark" title="Очистить" style="width:32px;height:32px;padding:0;font-size:14px;">🗑️</button>
+              </div>
+            </div>
+            <button id="ct-sign" class="cb-3d cb-3d-orange" style="padding:12px 34px;font-size:13px;">🤝 ПОДПИСАТЬ!</button>
+          </div>
         </div>
       `;
 
+      wrap.querySelectorAll('.ct-slot.filled').forEach((el) => {
+        el.onclick = () => {
+          selected.delete(Number(el.getAttribute('data-rm')));
+          render();
+        };
+      });
+
+      document.getElementById('ct-add-bal-btn').onclick = () => { CBSim.setBal(CBSim.getBal() + 1000); render(); };
+      document.getElementById('ct-bal-sl').oninput = (e) => {
+        addBal = Number(e.target.value);
+        render();
+      };
+      document.getElementById('ct-target').onchange = (e) => { targetName = e.target.value; };
+
       const grid = document.getElementById('ct-grid');
-      if (!inv.length) grid.innerHTML = '<div style="color:#64748b;">Инвентарь пуст</div>';
+      if (!inv.length) grid.innerHTML = '<div style="grid-column:1/-1;color:#64748b;font-size:12px;padding:20px;text-align:center;">Инвентарь пуст</div>';
       inv.forEach((it, idx) => {
         const active = selected.has(idx);
         const d = document.createElement('div');
-        d.style.cssText = `background:#12151c;border:1px solid ${active ? '#f97316' : '#262c3a'};border-radius:6px;padding:8px;text-align:center;cursor:pointer;`;
-        d.innerHTML = `<div style="color:#f97316;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:118px;height:84px;object-fit:contain;" /><div style="font-size:11px;">${it.name}</div>`;
+        d.className = 'up-card' + (active ? ' sel' : '');
+        d.style.cssText = 'padding:8px;text-align:center;cursor:pointer;';
+        d.innerHTML = `<div style="color:#fb923c;font-size:11px;font-weight:700;">${it.price} ₽</div><img src="${fixImg(it.img)}" style="width:88px;height:62px;object-fit:contain;" /><div style="font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.name}</div>`;
         d.onclick = () => {
           if (selected.has(idx)) selected.delete(idx);
           else if (selected.size < 10) selected.add(idx);
@@ -1075,12 +1186,72 @@
         grid.appendChild(d);
       });
 
+      const pad = document.getElementById('ct-pad');
+      const ctx = pad.getContext('2d');
+      let drawing = false;
+      const getPos = (ev) => {
+        const r = pad.getBoundingClientRect();
+        const t = ev.touches ? ev.touches[0] : ev;
+        return { x: (t.clientX - r.left) * (pad.width / r.width), y: (t.clientY - r.top) * (pad.height / r.height) };
+      };
+      const startDraw = (ev) => {
+        drawing = true;
+        const p = getPos(ev);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (ev) => {
+        if (!drawing) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        ctx.lineWidth = eraser ? 14 : 3;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = eraser ? '#1c2233' : penColor;
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        if (!eraser && !hasSigned) {
+          hasSigned = true;
+          updateSignBtn(selArr.length);
+        }
+      };
+      const endDraw = () => { drawing = false; };
+      pad.onmousedown = startDraw;
+      pad.onmousemove = moveDraw;
+      window.addEventListener('mouseup', endDraw);
+      pad.ontouchstart = startDraw;
+      pad.ontouchmove = moveDraw;
+      pad.ontouchend = endDraw;
+
+      document.getElementById('ct-hue').onclick = (e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+        penColor = `hsl(${Math.round(ratio * 360)}, 90%, 60%)`;
+        eraser = false;
+        showToast('Цвет подписи изменён');
+      };
+      document.getElementById('ct-pen').onclick = () => { eraser = false; render(); };
+      document.getElementById('ct-ers').onclick = () => { eraser = true; render(); };
+      document.getElementById('ct-clr').onclick = () => {
+        ctx.clearRect(0, 0, pad.width, pad.height);
+        hasSigned = false;
+        updateSignBtn(selArr.length);
+      };
+
+      updateSignBtn(selArr.length);
+
       document.getElementById('ct-sign').onclick = () => {
-        if (selArr.length < 3) return;
+        if (selArr.length < 3 || !hasSigned) return;
+        if (addBal > 0) setBal(getBal() - addBal);
         const remain = inv.filter((_, idx) => !selected.has(idx));
-        const cand = pool.filter((p) => p.price >= minOut && p.price <= maxOut);
-        const pickFrom = cand.length ? cand : pool;
-        const drop = { ...pickFrom[Math.floor(Math.random() * pickFrom.length)] };
+        const tg = targetName ? pool.find((p) => p.name === targetName) : null;
+        let drop;
+        if (tg && Math.random() * 100 <= Math.min(75, (sum / tg.price) * 85)) {
+          drop = { ...tg };
+        } else {
+          const cand = pool.filter((p) => p.price >= minOut && p.price <= maxOut);
+          const pickFrom = cand.length ? cand : pool;
+          drop = { ...pickFrom[Math.floor(Math.random() * pickFrom.length)] };
+        }
         remain.unshift(drop);
         localStorage.setItem('cb_sim_inv', JSON.stringify(remain));
         syncCloud();
@@ -1091,6 +1262,8 @@
         localStorage.setItem('cb_sim_stats', JSON.stringify(st));
 
         selected.clear();
+        addBal = 0;
+        hasSigned = false;
         playWin();
         if (window.pushLiveDrop) window.pushLiveDrop(drop);
         showToast(`📜 Контракт выполнен! Получен ${drop.name} (${drop.price} ₽)`);
