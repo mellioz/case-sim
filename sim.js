@@ -209,21 +209,31 @@
   }
 
   function hookWallet() {
+    const sub = location.pathname.includes('/case/') || location.pathname.includes('/user/');
+    const pfx = sub ? '../' : './';
+    document.querySelectorAll('nav#w0 a, #mobile-menu a').forEach((a) => {
+      const t = (a.textContent || '').trim();
+      if (t.includes('Апгрейд')) a.href = pfx + 'upgrade.html';
+      else if (t.includes('Контракты')) a.href = pfx + 'contract.html';
+    });
     const wallet = document.querySelector('a[data-hystmodal="#funds-modal"]');
     if (wallet) {
       wallet.title = 'Пополнить виртуальный баланс (+1000 ₽)';
+      wallet.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><rect x="2" y="6" width="20" height="14" rx="3"/><path d="M16 13h4"/><path d="M2 10h20"/></svg>';
       wallet.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         setBal(getBal() + 1000);
       }, true);
     }
+    document.querySelectorAll('.steamLogout').forEach((el) => {
+      el.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+    });
     const auth = document.getElementById('auth-block');
     if (auth) {
+      auth.style.maxWidth = '100%';
       auth.querySelectorAll('a[href*="user/"], a[href*="profile.html"]').forEach((a) => {
-        a.href = (location.pathname.includes('/case/') || location.pathname.includes('/user/'))
-          ? '../user/76561199688574118.html'
-          : './user/76561199688574118.html';
+        a.href = pfx + 'user/76561199688574118.html';
       });
     }
   }
@@ -250,20 +260,22 @@
     const app = document.getElementById('profile-app');
     if (!app) return;
 
+    const uName = localStorage.getItem('cb_user') || 'Гость';
+    document.title = 'Мой профиль - ' + uName;
     const st = JSON.parse(localStorage.getItem('cb_sim_stats') || '{"cases":0,"upgrades":0,"contracts":0,"withdrawn":0,"items":0,"best":null}');
     const inv = JSON.parse(localStorage.getItem('cb_sim_inv') || '[]');
     const sum = Math.round(inv.reduce((s, i) => s + (i.price || 0), 0) * 100) / 100;
 
     app.innerHTML = `
       <style>
-        .cb-p-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:20px 0 28px; }
-        @media(max-width:900px){ .cb-p-grid{grid-template-columns:1fr;} }
-        .cb-p-col { display:flex; flex-direction:column; gap:14px; }
-        .cb-p-card { background:#1a1e28; border:1px solid #262c3a; border-radius:6px; padding:16px; color:#e2e8f0; }
+        .cb-p-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:20px 0 28px; }
+        @media(max-width:960px){ .cb-p-grid{grid-template-columns:1fr;} }
+        .cb-p-col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+        .cb-p-card { background:#1a1e28; border:1px solid #262c3a; border-radius:6px; padding:16px; color:#e2e8f0; min-width:0; box-sizing:border-box; }
         .cb-p-h { font-size:13px; font-weight:700; text-transform:uppercase; margin-bottom:10px; }
         .cb-p-muted { font-size:12px; color:#64748b; }
         .cb-p-row { display:flex; gap:8px; margin-top:10px; }
-        .cb-p-row input { flex:1; background:#12151c; border:1px solid #262c3a; color:#cbd5e1; padding:8px 10px; border-radius:4px; font-size:12px; }
+        .cb-p-row input { flex:1; min-width:0; background:#12151c; border:1px solid #262c3a; color:#cbd5e1; padding:8px 10px; border-radius:4px; font-size:12px; }
         .cb-p-btn { background:transparent; border:1px solid #f97316; color:#fff; padding:8px 14px; border-radius:4px; font-size:11px; font-weight:700; text-transform:uppercase; cursor:pointer; }
         .cb-p-btn:hover { background:#f97316; }
         .cb-p-items { display:grid; grid-template-columns:repeat(auto-fill,minmax(185px,1fr)); gap:12px; margin-top:14px; }
@@ -296,7 +308,7 @@
             <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#94a3b8;"><span>${localStorage.getItem('cb_user') || 'Гость'}</span><button id="cb-prof-settings" class="cb-3d cb-3d-dark" style="padding:5px 10px;font-size:11px;">НАСТРОЙКИ ⚙️</button></div>
             <img src="${getAvatar(localStorage.getItem('cb_user') || 'Гость')}" style="width:76px;height:76px;border-radius:50%;border:2px solid #f97316;margin:10px auto;" />
             <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #262c3a;padding-top:10px;margin-top:8px;">
-              <b id="cb-p-bal" style="font-size:18px;">${fmtNum(getBal(), 2)} ₽</b>
+              <b id="cb-p-bal" style="font-size:16px;white-space:nowrap;">${fmtNum(getBal(), 2)} ₽</b>
               <button class="cb-p-btn" onclick="CBSim.setBal(CBSim.getBal()+1000)">+ ПОПОЛНИТЬ</button>
             </div>
             <div style="display:flex;gap:8px;margin-top:10px;">
@@ -306,7 +318,7 @@
           </div>
           <div class="cb-p-card">
             <div class="cb-p-h" style="text-align:center;">ЛУЧШИЙ ДРОП</div>
-            ${st.best ? `<div style="display:flex;justify-content:space-between;align-items:center;"><div><div style="font-size:13px;font-weight:600;">${st.best.name}</div><div style="color:#f97316;font-weight:700;">${fmtNum(st.best.price)} ₽</div></div><img src="${st.best.img}" style="width:64px;height:48px;object-fit:contain;" /></div>` : '<div class="cb-p-muted" style="text-align:center;">Пока нет дропа</div>'}
+            ${st.best ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div style="min-width:0;"><div style="font-size:13px;font-weight:600;word-break:break-word;">${st.best.name}</div><div style="color:#f97316;font-weight:700;">${fmtNum(st.best.price)} ₽</div></div><img src="${fixImg(st.best.img)}" style="width:64px;height:48px;object-fit:contain;flex-shrink:0;" /></div>` : '<div class="cb-p-muted" style="text-align:center;">Пока нет дропа</div>'}
           </div>
         </div>
         <div class="cb-p-col">
@@ -488,8 +500,9 @@
     const box = document.createElement('div');
     box.style.cssText = 'grid-column:1 / -1;width:100%;max-width:980px;margin:0 auto 24px;color:#fff;position:relative;z-index:20;text-align:center;box-sizing:border-box;padding:0 12px;';
     box.innerHTML = `
-      <div id="cb-case-hero" style="margin:6px auto 16px;">
-        ${meta.img ? `<img src="${meta.img}" style="width:230px;height:190px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(249,115,22,0.28));" />` : ''}
+      <div id="cb-case-hero" style="margin:6px auto 16px;position:relative;display:inline-flex;align-items:center;justify-content:center;padding:20px;border-radius:50%;border:2px dashed rgba(249,115,22,0.38);box-shadow:0 0 42px rgba(249,115,22,0.14);">
+        ${meta.img ? `<img src="${meta.img}" style="width:220px;height:180px;object-fit:contain;filter:drop-shadow(0 0 28px rgba(249,115,22,0.28));" />` : ''}
+        <button id="cb-case-fav" type="button" title="В избранное" class="cb-3d cb-3d-dark" style="position:absolute;top:6px;right:6px;width:34px;height:34px;padding:0;border-radius:50%;font-size:16px;display:grid;place-items:center;">♡</button>
       </div>
       <div id="cb-roulettes-wrap" style="display:none;flex-direction:column;gap:12px;margin-bottom:16px;"></div>
       <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-bottom:14px;font-size:13px;color:#94a3b8;flex-wrap:wrap;">
@@ -538,6 +551,27 @@
     let spinning = false;
     let lastDrops = [];
     const heroBox = document.getElementById('cb-case-hero');
+    const caseFavBtn = document.getElementById('cb-case-fav');
+    if (caseFavBtn) {
+      const favKey = 'case/' + slug + '.html';
+      const paintFav = () => {
+        let favs = [];
+        try { favs = JSON.parse(localStorage.getItem('cb_fav_cases') || '[]'); } catch {}
+        const on = Array.isArray(favs) && favs.includes(favKey);
+        caseFavBtn.textContent = on ? '♥' : '♡';
+        caseFavBtn.style.color = on ? '#ef4444' : '#cbd5e1';
+      };
+      paintFav();
+      caseFavBtn.onclick = () => {
+        let favs = [];
+        try { favs = JSON.parse(localStorage.getItem('cb_fav_cases') || '[]'); } catch {}
+        if (!Array.isArray(favs)) favs = [];
+        if (favs.includes(favKey)) favs = favs.filter((x) => x !== favKey);
+        else favs.push(favKey);
+        localStorage.setItem('cb_fav_cases', JSON.stringify(favs));
+        paintFav();
+      };
+    }
     const rWrap = document.getElementById('cb-roulettes-wrap');
     const modal = document.getElementById('cb-drop-modal');
 
@@ -689,6 +723,10 @@
         if (opts) opts.style.display = open ? 'block' : '';
       };
       if (curBtn && opts) {
+        curBtn.style.position = 'relative';
+        curBtn.style.zIndex = '30';
+        curBtn.style.pointerEvents = 'auto';
+        if (curSpan) curSpan.style.pointerEvents = 'none';
         curBtn.onclick = (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -800,9 +838,9 @@
       app.innerHTML = `
         <style>
           @property --half { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
-          .up-top { display:grid; grid-template-columns:1fr 260px 1fr; gap:16px; align-items:center; margin:16px 0; }
-          @media(max-width:900px){ .up-top{grid-template-columns:1fr;} }
-          .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; }
+          .up-top { display:grid; grid-template-columns:minmax(0,1fr) 260px minmax(0,1fr); gap:16px; align-items:center; margin:16px 0; }
+          @media(max-width:960px){ .up-top{grid-template-columns:1fr;} }
+          .up-slot { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:16px; min-height:220px; display:flex; flex-direction:column; justify-content:space-between; min-width:0; overflow:hidden; box-sizing:border-box; }
           .up-wheel-wrap { display:flex; flex-direction:column; align-items:center; gap:12px; }
           .up-wheel { --half:${halfDeg}deg; width:220px; height:220px; border-radius:50%; position:relative; display:grid; place-items:center; background:conic-gradient(from 180deg, #ef4444 0deg, #f97316 calc(var(--half) * 0.4), #eab308 calc(var(--half) * 0.75), #22c55e var(--half), #1e2330 var(--half) calc(360deg - var(--half)), #22c55e calc(360deg - var(--half)), #eab308 calc(360deg - var(--half) * 0.75), #f97316 calc(360deg - var(--half) * 0.4), #ef4444 360deg); transition:--half 0.45s cubic-bezier(0.22,1,0.36,1); box-shadow:0 0 30px rgba(0,0,0,0.6); padding:16px; border:none; }
           .up-wheel-in { width:168px; height:168px; border-radius:50%; background:radial-gradient(circle, #1e2433 0%, #12151c 100%); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:2; border:3px solid #262c3a; position:relative; overflow:hidden; }
@@ -820,9 +858,9 @@
           .up-mults { display:flex; gap:6px; flex-wrap:wrap; }
           .up-mbtn { background:#1a1e28; border:1px solid #262c3a; color:#cbd5e1; padding:7px 12px; border-radius:6px; font-size:12px; font-weight:700; cursor:pointer; }
           .up-mbtn:hover { border-color:#f97316; color:#fff; }
-          .up-cols { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-          @media(max-width:900px){ .up-cols{grid-template-columns:1fr;} }
-          .up-box { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:14px; }
+          .up-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:16px; }
+          @media(max-width:960px){ .up-cols{grid-template-columns:1fr;} }
+          .up-box { background:#1a1e28; border:1px solid #262c3a; border-radius:8px; padding:14px; min-width:0; overflow:hidden; box-sizing:border-box; }
           .up-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(125px,1fr)); gap:8px; max-height:360px; overflow-y:auto; margin-top:10px; }
           .up-card { background:#12151c; border:1px solid #262c3a; border-radius:6px; padding:8px; cursor:pointer; text-align:center; }
           .up-card.sel { border-color:#f97316; box-shadow:0 0 0 1px #f97316; }
@@ -856,7 +894,6 @@
                 <div style="font-size:11px;color:#cbd5e1;" id="up-msg">${chanceLabel}</div>
               </div>
             </div>
-            <button id="up-go" class="up-go" ${chance <= 0 ? 'disabled' : ''}>⏫ ПРОКАЧАТЬ</button>
           </div>
           <div class="up-slot">
             <div style="font-size:12px;color:#cbd5e1;text-align:center;">Оружие, которое хотите получить</div>
@@ -877,15 +914,17 @@
             <b id="up-bal-val" style="color:#f97316;font-size:13px;">${fmtNum(addBal)} ₽</b>
             <span style="font-size:11px;color:#64748b;">(макс. ${fmtNum(maxAdd)} ₽)</span>
           </div>
+          <button id="up-go" class="up-go" style="width:auto;min-width:190px;padding:12px 26px;" ${chance <= 0 ? 'disabled' : ''}>ПРОКАЧАТЬ</button>
           <div class="up-mults">
             <button class="up-mbtn" data-mult="2">x2</button>
-            <button class="up-mbtn" data-mult="4">x4</button>
-            <button class="up-mbtn" data-mult="9">x9</button>
-            <button class="up-mbtn" data-ch="25">25%</button>
-            <button class="up-mbtn" data-ch="55">55%</button>
+            <button class="up-mbtn" data-mult="5">x5</button>
+            <button class="up-mbtn" data-mult="10">x10</button>
+            <button class="up-mbtn" data-ch="30">30%</button>
+            <button class="up-mbtn" data-ch="50">50%</button>
             <button class="up-mbtn" data-ch="75">75%</button>
-            <input id="up-cust-x" type="number" step="0.5" min="1.2" placeholder="x?" style="width:54px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
-            <input id="up-cust-ch" type="number" min="1" max="85" placeholder="%?" style="width:54px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
+            <button id="up-shuffle" class="up-mbtn" title="Случайная цель">🔀</button>
+            <input id="up-cust-x" type="number" step="0.5" min="1.2" placeholder="x?" style="width:52px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
+            <input id="up-cust-ch" type="number" min="1" max="75" placeholder="%?" style="width:52px;background:#12151c;border:1px solid #262c3a;color:#fff;border-radius:6px;padding:6px;font-size:12px;" />
           </div>
         </div>
         <div class="up-cols">
@@ -919,7 +958,7 @@
         sl.oninput = (e) => {
           addBal = Number(e.target.value);
           const tot = myItemsSum + addBal;
-          const ch = tot > 0 && selTarget ? Math.min(85, Math.max(1, (tot / selTarget.price) * 90)) : 0;
+          const ch = tot > 0 && selTarget ? Math.min(75, Math.max(1, (tot / selTarget.price) * 90)) : 0;
           document.getElementById('up-bal-val').textContent = fmtNum(addBal) + ' ₽';
           document.getElementById('up-my-total').textContent = fmtNum(tot, 2) + ' ₽';
           document.getElementById('up-ch-num').textContent = ch.toFixed(2) + '%';
@@ -929,6 +968,13 @@
         sl.onchange = () => render();
       }
 
+      const shuf = document.getElementById('up-shuffle');
+      if (shuf) shuf.onclick = () => {
+        const pool = TARGETS.filter((t) => t.price > myTotal);
+        const list = pool.length ? pool : TARGETS;
+        selTarget = list[Math.floor(Math.random() * list.length)];
+        render();
+      };
       app.querySelectorAll('[data-mult]').forEach((b) => {
         b.onclick = () => {
           const want = Math.max(100, myTotal * Number(b.getAttribute('data-mult')));
@@ -1123,7 +1169,7 @@
     let eraser = false;
 
     const wrap = document.createElement('div');
-    wrap.style.cssText = 'max-width:1160px;margin:16px auto;padding:12px;color:#fff;';
+    wrap.style.cssText = 'max-width:1160px;width:100%;box-sizing:border-box;margin:16px auto;padding:12px;color:#fff;overflow-x:hidden;';
     host.innerHTML = '';
     host.appendChild(wrap);
 
@@ -1177,15 +1223,16 @@
 
       wrap.innerHTML = `
         <style>
-          .ct-slots { display:grid; grid-template-columns:repeat(10,1fr); gap:8px; margin-bottom:12px; }
-          @media(max-width:900px){ .ct-slots{grid-template-columns:repeat(5,1fr);} }
-          .ct-bar { background:linear-gradient(165deg,rgba(26,31,45,0.95),rgba(15,19,28,0.98)); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:13px; font-weight:700; }
-          .ct-cols { display:grid; grid-template-columns:1.25fr 1fr; gap:16px; }
-          @media(max-width:900px){ .ct-cols{grid-template-columns:1fr;} }
-          .ct-inv-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:8px; max-height:400px; overflow-y:auto; margin-top:12px; }
-          @media(max-width:700px){ .ct-inv-grid{grid-template-columns:repeat(2,1fr);} }
-          .ct-sign-row { display:flex; align-items:center; justify-content:center; gap:10px; margin:14px 0; }
-          .ct-hue { width:14px; height:145px; border-radius:7px; background:linear-gradient(180deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef,#ef4444); cursor:pointer; border:1px solid rgba(255,255,255,0.2); position:relative; }
+          .ct-slots { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+          @media(max-width:960px){ .ct-slots{grid-template-columns:repeat(5,minmax(0,1fr));} }
+          @media(max-width:560px){ .ct-slots{grid-template-columns:repeat(2,minmax(0,1fr));} }
+          .ct-bar { background:linear-gradient(165deg,rgba(26,31,45,0.95),rgba(15,19,28,0.98)); border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:13px; font-weight:700; box-sizing:border-box; }
+          .ct-cols { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:16px; }
+          @media(max-width:960px){ .ct-cols{grid-template-columns:1fr;} }
+          .ct-cols > .cb-glass { min-width:0; box-sizing:border-box; overflow:hidden; }
+          .ct-inv-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(102px,1fr)); gap:8px; max-height:400px; overflow-y:auto; margin-top:12px; }
+          .ct-sign-row { display:flex; align-items:center; justify-content:center; gap:8px; margin:14px 0; max-width:100%; }
+          .ct-hue { width:14px; flex-shrink:0; height:145px; border-radius:7px; background:linear-gradient(180deg,#ef4444,#eab308,#22c55e,#06b6d4,#3b82f6,#d946ef,#ef4444); cursor:pointer; border:1px solid rgba(255,255,255,0.2); position:relative; }
         </style>
         <div class="ct-slots">${slotsHtml}</div>
         <div class="ct-bar">
@@ -1216,7 +1263,7 @@
             </div>
             <div class="ct-sign-row">
               <div id="ct-hue" class="ct-hue" title="Цвет подписи"></div>
-              <canvas id="ct-pad" width="230" height="145" style="background:#1c2233;border:1px solid #2e374d;border-radius:8px;cursor:crosshair;touch-action:none;box-shadow:inset 0 2px 10px rgba(0,0,0,0.45);"></canvas>
+              <canvas id="ct-pad" width="220" height="145" style="flex:1;min-width:0;max-width:220px;background:#1c2233;border:1px solid #2e374d;border-radius:8px;cursor:crosshair;touch-action:none;box-shadow:inset 0 2px 10px rgba(0,0,0,0.45);"></canvas>
               <div style="display:flex;flex-direction:column;gap:8px;">
                 <button id="ct-pen" class="cb-3d cb-3d-dark" title="Карандаш" style="width:32px;height:32px;padding:0;font-size:14px;border-color:${!eraser ? '#f97316' : 'rgba(255,255,255,0.1)'};">✏️</button>
                 <button id="ct-ers" class="cb-3d cb-3d-dark" title="Ластик" style="width:32px;height:32px;padding:0;font-size:14px;border-color:${eraser ? '#f97316' : 'rgba(255,255,255,0.1)'};">🧽</button>
@@ -1562,6 +1609,8 @@
       .up-mbtn:hover, .cb-p-btn:hover, .cb-p-act:hover { transform:translateY(-1px); border-color:#f97316!important; }
       .up-mbtn:active, .cb-p-btn:active, .cb-p-act:active { transform:translateY(2px); box-shadow:0 1px 0 #0c0f16!important; }
       .up-wheel { box-shadow:0 0 36px rgba(0,0,0,0.75), inset 0 4px 12px rgba(255,255,255,0.15)!important; }
+      .noty_layout, #noty_layout__topRight, .iziToast-wrapper, .toast-container, #toast-container { display:none!important; }
+      #auth-block .user-container { display:flex; align-items:center; gap:8px; max-width:100%; padding-right:8px; box-sizing:border-box; }
     `;
     document.head.appendChild(st);
   }
